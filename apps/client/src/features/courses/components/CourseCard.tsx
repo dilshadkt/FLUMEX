@@ -12,20 +12,20 @@ import { SeatIndicator } from './SeatIndicator';
 export function CourseCard({ course }: { course: CourseDto }) {
   const now = useNow(60_000);
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-slate-200 bg-white shadow-card transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md">
-      <CourseThumbnail course={course} className="aspect-[16/9]" />
-      <div className="flex flex-1 flex-col gap-3 p-5">
+    <article className="group relative flex flex-col rounded-[1.75rem] bg-white p-2.5 shadow-float ring-1 ring-slate-900/5 transition-transform focus-within:ring-2 focus-within:ring-ink hover:-translate-y-1">
+      <CourseThumbnail course={course} className="aspect-[16/9] rounded-[1.25rem]" />
+      <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <CourseTypeBadge type={course.type} />
           <span className="text-base font-semibold text-slate-900">
             {formatMoney(course.price, course.currency)}
           </span>
         </div>
-        <h2 className="text-lg leading-snug font-semibold text-slate-900">
+        <h2 className="font-display text-xl leading-snug font-semibold text-ink">
           {/* The stretched link makes the whole card clickable with one tab stop. */}
           <Link
             to={`/courses/${course.slug}`}
-            className="after:absolute after:inset-0 focus-visible:outline-none group-hover:text-brand-700"
+            className="after:absolute after:inset-0 focus-visible:outline-none group-hover:underline"
           >
             {course.title}
           </Link>

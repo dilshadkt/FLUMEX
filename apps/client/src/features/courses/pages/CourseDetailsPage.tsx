@@ -1,17 +1,15 @@
 import type { CourseDto } from '@app/shared';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, MapPin, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
-import { PageHeader } from '@/components/feedback/PageHeader';
 import { QueryBoundary } from '@/components/feedback/QueryBoundary';
-import { Card } from '@/components/ui/Card';
-import { DescriptionList } from '@/components/ui/DescriptionList';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { formatDateTimeRange, pluralize } from '@/lib/format';
+import { formatDateTimeRange, formatMoney, formatSessionLength, pluralize } from '@/lib/format';
+import { useNow } from '@/lib/hooks/useNow';
 import { BookingPanel } from '../components/BookingPanel';
 import { CourseThumbnail } from '../components/CourseThumbnail';
 import { COURSE_TYPE_LABEL, CourseTypeBadge } from '../components/CourseTypeBadge';
-import { useCourse } from '../hooks';
+import { useCourse, useCourses } from '../hooks';
 
 export function CourseDetailsPage() {
   const { slug = '' } = useParams();
@@ -34,64 +32,177 @@ export function CourseDetailsPage() {
   );
 }
 
+const chipClass = 'rounded-full bg-sky-wash px-3 py-1 text-xs font-medium text-slate-700';
+
 function CourseDetails({ course }: { course: CourseDto }) {
+  const now = useNow(60_000);
+  const isLive =
+    course.endDate !== null &&
+    Date.parse(course.startDate) <= now &&
+    now < Date.parse(course.endDate);
+  const length = formatSessionLength(course.startDate, course.endDate);
+  const kind = COURSE_TYPE_LABEL[course.type].toLowerCase();
+
   return (
-    <>
-      <PageHeader
-        title={course.title}
-        eyebrow={
+    <article>
+      <title>{`${course.title} · Flumex`}</title>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-sm text-slate-500">
           <Link
             to="/courses"
-            className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900"
+            aria-label="Back to all courses"
+            className="grid size-9 place-items-center rounded-full text-ink hover:bg-slate-100"
           >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            All courses
+            <ArrowLeft className="size-5" aria-hidden="true" />
           </Link>
-        }
-        description={<CourseTypeBadge type={course.type} />}
-      />
-      <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-6">
-          <CourseThumbnail course={course} className="aspect-[21/9] rounded-card" />
-          <Card className="p-5">
-            <h2 className="text-base font-semibold text-slate-900">
-              About this {COURSE_TYPE_LABEL[course.type].toLowerCase()}
+          <ol className="flex items-center gap-2">
+            <li>
+              <Link to="/" className="hover:text-ink">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">\</li>
+            <li aria-current="page" className="text-ink">
+              Course details
+            </li>
+          </ol>
+        </nav>
+        <ul className="flex flex-wrap gap-2">
+          <li className={chipClass}>{COURSE_TYPE_LABEL[course.type]}</li>
+          <li className={chipClass}>{course.location}</li>
+          <li className={chipClass}>{pluralize(course.capacity, 'seat')}</li>
+        </ul>
+      </div>
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_21rem]">
+        <div className="min-w-0 space-y-8">
+          <div className="relative">
+            <CourseThumbnail course={course} className="aspect-[16/8] rounded-[1.75rem]" />
+            {isLive ? (
+              <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3 py-1 text-xs font-semibold text-white">
+                <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
+                Live now
+              </span>
+            ) : null}
+          </div>
+
+          <header className="space-y-3">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              {course.title}
+            </h1>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+              <li className="flex items-center gap-2">
+                <CalendarDays className="size-4 text-brand-600" aria-hidden="true" />
+                {formatDateTimeRange(course.startDate, course.endDate)}
+              </li>
+              {length ? (
+                <li className="flex items-center gap-2">
+                  <Clock className="size-4 text-brand-600" aria-hidden="true" />
+                  {length}
+                </li>
+              ) : null}
+              <li className="flex items-center gap-2">
+                <MapPin className="size-4 text-brand-600" aria-hidden="true" />
+                {course.location}
+              </li>
+              <li className="flex items-center gap-2">
+                <Users className="size-4 text-brand-600" aria-hidden="true" />
+                {course.seatsAvailable} of {course.capacity} seats left
+              </li>
+            </ul>
+          </header>
+
+          <section
+            aria-label="Instructor"
+            className="flex items-center gap-3 border-y border-slate-100 py-4"
+          >
+            <span
+              aria-hidden="true"
+              className="grid size-11 place-items-center rounded-full bg-sky-soft font-display text-lg font-semibold text-ink"
+            >
+              {course.instructor.charAt(0).toUpperCase()}
+            </span>
+            <div>
+              <p className="font-medium text-ink">{course.instructor}</p>
+              <p className="text-sm text-slate-500">Instructor</p>
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <CourseTypeBadge type={course.type} />
+            </div>
+          </section>
+
+          <section aria-labelledby="about-heading">
+            <h2 id="about-heading" className="font-display text-xl font-semibold text-ink">
+              About this {kind}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-slate-700">
+            <p className="mt-3 leading-relaxed whitespace-pre-line text-slate-700">
               {course.description}
             </p>
-          </Card>
-          <Card className="p-5">
-            <h2 className="text-base font-semibold text-slate-900">Details</h2>
-            <DescriptionList
-              className="mt-2"
-              items={[
-                { label: 'When', value: formatDateTimeRange(course.startDate, course.endDate) },
-                { label: 'Where', value: course.location },
-                { label: 'Instructor', value: course.instructor },
-                { label: 'Capacity', value: pluralize(course.capacity, 'seat') },
-              ]}
-            />
-          </Card>
+          </section>
         </div>
+
         <aside aria-label="Booking">
           <BookingPanel course={course} />
         </aside>
       </div>
-    </>
+
+      <div className="mt-10 border-t border-slate-100 pt-8">
+        <MoreToExplore currentId={course.id} />
+      </div>
+    </article>
+  );
+}
+
+/** Other upcoming sessions, so the page leads somewhere once you have read this one. */
+function MoreToExplore({ currentId }: { currentId: string }) {
+  const { data } = useCourses({ page: 1, limit: 5, upcoming: true });
+  const others = data?.items.filter((item) => item.id !== currentId).slice(0, 4) ?? [];
+  if (others.length === 0) return null;
+
+  return (
+    <section aria-labelledby="more-heading">
+      <div className="flex items-end justify-between gap-3">
+        <h2 id="more-heading" className="font-display text-xl font-semibold text-ink">
+          More to explore
+        </h2>
+        <Link
+          to="/courses"
+          className="text-sm font-medium text-ink underline-offset-4 hover:underline"
+        >
+          View all courses
+        </Link>
+      </div>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {others.map((item) => (
+          <li key={item.id}>
+            <Link
+              to={`/courses/${item.slug}`}
+              className="flex h-full flex-col gap-1 rounded-2xl bg-sky-wash/70 p-4 ring-1 ring-slate-900/5 transition-colors hover:bg-sky-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <span className="font-medium text-ink">{item.title}</span>
+              <span className="text-sm text-slate-600">
+                {COURSE_TYPE_LABEL[item.type]} · {formatMoney(item.price, item.currency)}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 function CourseDetailsSkeleton() {
   return (
     <div role="status" aria-label="Loading course" className="space-y-6">
-      <Skeleton className="h-9 w-2/3" />
-      <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <Skeleton className="h-9 w-1/2" />
+      <div className="grid gap-8 lg:grid-cols-[1fr_21rem]">
         <div className="space-y-6">
-          <Skeleton className="aspect-[21/9] w-full rounded-card" />
+          <Skeleton className="aspect-[16/8] w-full rounded-[1.75rem]" />
+          <Skeleton className="h-10 w-2/3" />
           <Skeleton className="h-40 w-full rounded-card" />
         </div>
-        <Skeleton className="h-64 w-full rounded-card" />
+        <Skeleton className="h-64 w-full rounded-[1.75rem]" />
       </div>
     </div>
   );

@@ -51,6 +51,18 @@ export function formatDateTimeRange(startIso: string, endIso: string | null): st
   return `${dateTimeFormatter.format(start)} – ${dateTimeFormatter.format(end)}`;
 }
 
+/** "3 h", "1 h 30 min" or "2 days"; null when the course has no end date. */
+export function formatSessionLength(startIso: string, endIso: string | null): string | null {
+  if (!endIso) return null;
+  const minutes = Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60_000);
+  if (!Number.isFinite(minutes) || minutes <= 0) return null;
+  if (minutes >= 24 * 60) return pluralize(Math.round(minutes / (24 * 60)), 'day');
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
 /** Formats a duration as `m:ss` (or `h:mm:ss`), for the seat-hold countdown. */
 export function formatCountdown(milliseconds: number): string {
   const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));

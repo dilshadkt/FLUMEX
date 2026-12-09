@@ -5,6 +5,7 @@ import { GuestRoute } from '@/routes/GuestRoute';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { AdminLayout } from './layouts/AdminLayout';
 import { AppLayout } from './layouts/AppLayout';
+import { CatalogueLayout } from './layouts/CatalogueLayout';
 import { LandingLayout } from './layouts/LandingLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { RootLayout } from './layouts/RootLayout';
@@ -31,7 +32,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: <PublicLayout />,
+        element: <CatalogueLayout />,
         children: [
           {
             path: 'courses',
@@ -47,6 +48,11 @@ export const router = createBrowserRouter([
                 Component: m.CourseDetailsPage,
               })),
           },
+        ],
+      },
+      {
+        element: <PublicLayout />,
+        children: [
           {
             element: <GuestRoute />,
             children: [

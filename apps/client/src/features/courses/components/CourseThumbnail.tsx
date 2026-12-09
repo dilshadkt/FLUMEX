@@ -1,10 +1,10 @@
 import type { CourseDto } from '@app/shared';
-import { GraduationCap } from 'lucide-react';
 import { useState } from 'react';
+import { CourseArt } from '@/features/landing/components/CourseArt';
 import { cn } from '@/lib/cn';
 
 interface CourseThumbnailProps {
-  course: Pick<CourseDto, 'thumbnailUrl' | 'title'>;
+  course: Pick<CourseDto, 'thumbnailUrl' | 'title' | 'slug'>;
   className?: string;
 }
 
@@ -26,8 +26,8 @@ export function CourseThumbnail({ course, className }: CourseThumbnailProps) {
           className="size-full object-cover"
         />
       ) : (
-        <div className="grid size-full place-items-center bg-linear-to-br from-brand-50 to-brand-100">
-          <GraduationCap className="size-10 text-brand-300" aria-hidden="true" />
+        <div className="grid size-full place-items-center bg-linear-to-br from-sky-wash to-sky-soft p-4">
+          <CourseArt course={course} className="h-full max-h-56 w-auto max-w-[70%]" />
         </div>
       )}
     </div>

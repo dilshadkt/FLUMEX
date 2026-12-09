@@ -1,10 +1,10 @@
 import { courseListQuerySchema } from '@app/shared';
 import { SearchX } from 'lucide-react';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import { PageHeader } from '@/components/feedback/PageHeader';
 import { QueryBoundary } from '@/components/feedback/QueryBoundary';
 import { Button } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
+import { pluralize } from '@/lib/format';
 import { useQueryParams } from '@/lib/hooks/useQueryParams';
 import { CourseCard } from '../components/CourseCard';
 import { CourseFilters } from '../components/CourseFilters';
@@ -25,10 +25,26 @@ export function CoursesPage() {
 
   return (
     <>
-      <PageHeader
-        title="Courses & workshops"
-        description="Pick a session, hold your seat and pay securely with Razorpay."
-      />
+      <header className="mb-6 space-y-2">
+        {/* React 19 hoists <title> into <head>. */}
+        <title>Courses & workshops · Flumex</title>
+        <p className="text-sm text-slate-500">
+          Home <span aria-hidden="true">\</span> Courses
+        </p>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            All courses & workshops
+          </h1>
+          {courses.data ? (
+            <p className="rounded-full bg-sky-wash px-4 py-1.5 text-sm text-slate-700">
+              {pluralize(courses.data.total, 'session')}
+            </p>
+          ) : null}
+        </div>
+        <p className="max-w-xl text-slate-600">
+          Pick a session, hold your seat and pay securely with Razorpay.
+        </p>
+      </header>
       <div className="space-y-6">
         <CourseFilters values={params} onChange={setParams} />
         <QueryBoundary

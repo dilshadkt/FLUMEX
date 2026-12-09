@@ -52,7 +52,7 @@ export function BookingPanel({ course }: { course: CourseDto }) {
   };
 
   return (
-    <Card className="space-y-4 p-5 lg:sticky lg:top-24">
+    <Card className="space-y-4 rounded-[1.75rem] border-slate-100 p-6 shadow-float lg:sticky lg:top-24">
       <div>
         <p className="text-sm text-slate-500">Price per seat</p>
         <p className="text-3xl font-semibold tracking-tight text-slate-900">
