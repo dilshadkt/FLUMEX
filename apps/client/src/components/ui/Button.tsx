@@ -15,6 +15,15 @@ export const buttonVariants = cva(
         ghost: 'text-slate-700 hover:bg-slate-100 focus-visible:outline-brand-600',
         danger:
           'bg-danger-600 text-white shadow-sm hover:bg-danger-700 focus-visible:outline-danger-600',
+        /** The landing page's black call to action with its soft drop shadow. */
+        dark: 'bg-ink text-white shadow-cta hover:bg-slate-800 focus-visible:outline-ink',
+        /** White outlined pill that fills black on hover, e.g. "Join course". */
+        outline:
+          'border border-slate-200 bg-white text-ink hover:border-ink hover:bg-ink hover:text-white focus-visible:outline-ink',
+      },
+      shape: {
+        rounded: '',
+        pill: 'rounded-full',
       },
       size: {
         sm: 'h-8 px-3 text-sm',
@@ -23,7 +32,7 @@ export const buttonVariants = cva(
       },
       fullWidth: { true: 'w-full' },
     },
-    defaultVariants: { variant: 'primary', size: 'md' },
+    defaultVariants: { variant: 'primary', size: 'md', shape: 'rounded' },
   },
 );
 
@@ -39,6 +48,7 @@ export function Button({
   className,
   variant,
   size,
+  shape,
   fullWidth,
   isLoading = false,
   leftIcon,
@@ -50,7 +60,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cn(buttonVariants({ variant, size, fullWidth }), className)}
+      className={cn(buttonVariants({ variant, size, shape, fullWidth }), className)}
       disabled={Boolean(disabled) || isLoading}
       aria-busy={isLoading || undefined}
       {...props}

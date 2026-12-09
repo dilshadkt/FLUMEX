@@ -26,7 +26,7 @@ export function CourseThumbnail({ course, className }: CourseThumbnailProps) {
           className="size-full object-cover"
         />
       ) : (
-        <div className="grid size-full place-items-center bg-gradient-to-br from-brand-50 to-brand-100">
+        <div className="grid size-full place-items-center bg-linear-to-br from-brand-50 to-brand-100">
           <GraduationCap className="size-10 text-brand-300" aria-hidden="true" />
         </div>
       )}
