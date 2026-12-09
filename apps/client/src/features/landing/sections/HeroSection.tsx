@@ -59,14 +59,14 @@ export function HeroSection() {
       <img
         src="/landing/hero-learners.webp"
         srcSet="/landing/hero-learners-900.webp 900w, /landing/hero-learners.webp 1635w"
-        sizes="(min-width: 1440px) 1440px, 100vw"
+        sizes="100vw"
         width={1635}
         height={962}
         alt="A group of smiling students taking a selfie together"
         fetchPriority="high"
         decoding="async"
         draggable={false}
-        className="relative mx-auto mt-8 block h-auto w-full max-w-[90rem] select-none pointer-events-none sm:-mt-10 lg:-mt-16"
+        className="relative mx-auto mt-8 block h-auto w-full select-none pointer-events-none sm:-mt-10 lg:-mt-16"
       />
     </section>
   );
