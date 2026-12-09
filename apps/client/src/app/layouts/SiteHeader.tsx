@@ -14,15 +14,22 @@ interface NavItem {
   end?: boolean;
 }
 
+interface SiteHeaderProps {
+  /**
+   * Lets the page's first section run up behind the header (the landing hero's sky).
+   * The negative margin equals the header's own height.
+   */
+  overlay?: boolean;
+}
+
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'rounded-control px-3 py-2 text-sm font-medium transition-colors',
-    isActive
-      ? 'bg-brand-50 text-brand-700'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+    'rounded-full px-3 py-2 text-[0.95rem] transition-colors',
+    isActive ? 'font-semibold text-ink' : 'text-slate-500 hover:text-ink',
   );
 
-export function SiteHeader() {
+/** The floating pill navigation used on every page. */
+export function SiteHeader({ overlay = false }: SiteHeaderProps) {
   const { user, isAdmin } = useAuth();
   const logout = useLogout();
   const toast = useToast();
@@ -37,7 +44,10 @@ export function SiteHeader() {
     setMenuOpen(false);
   }
 
-  const items: NavItem[] = [{ to: '/', label: 'Courses', end: true }];
+  const items: NavItem[] = [
+    { to: '/', label: 'Home', end: true },
+    { to: '/courses', label: 'Courses' },
+  ];
   if (user) {
     items.push({ to: '/bookings', label: 'My bookings' }, { to: '/payments', label: 'Payments' });
   }
@@ -53,111 +63,117 @@ export function SiteHeader() {
   };
 
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+  const loginPath = loginPathWithRedirect(location.pathname);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">
-          <span className="grid size-8 place-items-center rounded-control bg-brand-600 text-white">
-            <GraduationCap className="size-5" aria-hidden="true" />
-          </span>
-          Flumex
-        </Link>
+    <header className={cn('sticky top-0 z-30 px-3 pt-3 sm:px-6', overlay && '-mb-[4.75rem]')}>
+      <div className="mx-auto max-w-6xl rounded-panel bg-white/95 shadow-float ring-1 ring-slate-900/5 backdrop-blur">
+        <div className="flex h-16 items-center gap-4 pr-2.5 pl-5">
+          <Link
+            to="/"
+            className="flex items-center gap-2 font-display text-2xl font-semibold text-ink"
+          >
+            <span className="grid size-8 place-items-center rounded-full bg-ink text-white">
+              <GraduationCap className="size-[1.125rem]" aria-hidden="true" />
+            </span>
+            Flumex
+          </Link>
 
-        <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
-          {items.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="ml-auto hidden items-center gap-3 md:flex">
-          {user ? (
-            <>
-              <span className="text-sm text-slate-600">
-                Signed in as <span className="font-medium text-slate-900">{user.name}</span>
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogout}
-                isLoading={logout.isPending}
-                leftIcon={<LogOut className="size-4" aria-hidden="true" />}
-              >
-                Log out
-              </Button>
-            </>
-          ) : isAuthPage ? null : (
-            <>
-              <ButtonLink to={loginPathWithRedirect(location.pathname)} variant="ghost" size="sm">
-                Log in
-              </ButtonLink>
-              <ButtonLink to="/register" size="sm">
-                Sign up
-              </ButtonLink>
-            </>
-          )}
-        </div>
-
-        <button
-          type="button"
-          className="ml-auto rounded-control p-2 text-slate-600 hover:bg-slate-100 md:hidden"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          onClick={() => {
-            setMenuOpen((open) => !open);
-          }}
-        >
-          {menuOpen ? (
-            <X className="size-5" aria-hidden="true" />
-          ) : (
-            <Menu className="size-5" aria-hidden="true" />
-          )}
-        </button>
-      </div>
-
-      {menuOpen ? (
-        <div id="mobile-menu" className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
-          <nav aria-label="Main" className="flex flex-col gap-1">
+          <nav
+            aria-label="Main"
+            className="hidden flex-1 items-center justify-center gap-1 md:flex"
+          >
             {items.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
                 {item.label}
               </NavLink>
             ))}
           </nav>
-          <div className="mt-3 border-t border-slate-100 pt-3">
+
+          <div className="ml-auto hidden items-center gap-2 md:flex">
             {user ? (
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-sm text-slate-600">{user.email}</span>
+              <>
+                <span className="max-w-40 truncate text-sm text-slate-500" title={user.email}>
+                  <span className="sr-only">Signed in as </span>
+                  {user.name}
+                </span>
                 <Button
-                  variant="secondary"
-                  size="sm"
+                  variant="dark"
+                  shape="pill"
                   onClick={handleLogout}
                   isLoading={logout.isPending}
+                  leftIcon={<LogOut className="size-4" aria-hidden="true" />}
                 >
                   Log out
                 </Button>
-              </div>
-            ) : (
-              <div className="flex gap-2">
-                <ButtonLink
-                  to={loginPathWithRedirect(location.pathname)}
-                  variant="secondary"
-                  size="sm"
-                  fullWidth
-                >
-                  Log in
+              </>
+            ) : isAuthPage ? null : (
+              <>
+                <Link to={loginPath} className="px-3 py-2 text-[0.95rem] text-ink hover:underline">
+                  Login
+                </Link>
+                <ButtonLink to="/register" variant="dark" shape="pill">
+                  Get started
                 </ButtonLink>
-                <ButtonLink to="/register" size="sm" fullWidth>
-                  Sign up
-                </ButtonLink>
-              </div>
+              </>
             )}
           </div>
+
+          <button
+            type="button"
+            className="ml-auto rounded-full p-2.5 text-ink hover:bg-slate-100 md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => {
+              setMenuOpen((open) => !open);
+            }}
+          >
+            {menuOpen ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" aria-hidden="true" />
+            )}
+          </button>
         </div>
-      ) : null}
+
+        {menuOpen ? (
+          <div id="mobile-menu" className="border-t border-slate-100 px-4 pt-2 pb-4 md:hidden">
+            <nav aria-label="Main" className="flex flex-col gap-1">
+              {items.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="mt-3 border-t border-slate-100 pt-3">
+              {user ? (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm text-slate-600">{user.email}</span>
+                  <Button
+                    variant="dark"
+                    shape="pill"
+                    size="sm"
+                    onClick={handleLogout}
+                    isLoading={logout.isPending}
+                  >
+                    Log out
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <ButtonLink to={loginPath} variant="outline" shape="pill" fullWidth>
+                    Login
+                  </ButtonLink>
+                  <ButtonLink to="/register" variant="dark" shape="pill" fullWidth>
+                    Get started
+                  </ButtonLink>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
+      </div>
     </header>
   );
 }
