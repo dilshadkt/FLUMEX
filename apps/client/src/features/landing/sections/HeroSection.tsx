@@ -4,19 +4,6 @@ import { pluralize } from '@/lib/format';
 import { Art } from '../components/Art';
 import { Clouds } from '../components/Clouds';
 import { HERO } from '../content';
-import type { ArtName } from '../art';
-
-/** The crowd of learners rising from the bottom of the hero, back row first. */
-const CROWD: { name: ArtName; className: string }[] = [
-  { name: 'man-tech-ml', className: 'left-[2%] bottom-[18%] w-[26%] -rotate-6' },
-  { name: 'woman-raise-m', className: 'left-[22%] bottom-[30%] w-[20%] rotate-3' },
-  { name: 'tech-d', className: 'left-[40%] bottom-[34%] w-[17%] -rotate-2' },
-  { name: 'man-raise-md', className: 'left-[56%] bottom-[30%] w-[20%] rotate-6' },
-  { name: 'woman-artist-ml', className: 'right-[1%] bottom-[16%] w-[27%] rotate-6' },
-  { name: 'man-student-md', className: 'left-[12%] -bottom-[6%] w-[30%] -rotate-3' },
-  { name: 'hand-up-ml', className: 'right-[12%] -bottom-[6%] w-[30%] rotate-3' },
-  { name: 'woman-student-ml', className: 'left-[33%] -bottom-[14%] w-[34%]' },
-];
 
 function TrustPill() {
   const { data } = useCourses({ page: 1, limit: 1, upcoming: true });
@@ -48,7 +35,7 @@ export function HeroSection() {
       className="relative overflow-hidden bg-linear-to-b from-sky-deep via-sky-soft to-sky-wash pt-36 sm:pt-40"
     >
       <Clouds layout="hero" />
-      <div className="relative mx-auto max-w-4xl px-4 text-center">
+      <div className="relative z-10 mx-auto max-w-4xl px-4 text-center">
         <TrustPill />
         <h1
           id="hero-title"
@@ -68,17 +55,19 @@ export function HeroSection() {
         </ButtonLink>
       </div>
 
-      <div className="relative mx-auto mt-10 aspect-[1.5/1] max-w-6xl sm:mt-4 sm:aspect-[2.1/1]">
-        {CROWD.map((person, index) => (
-          <Art
-            key={person.name}
-            name={person.name}
-            eager
-            className={`absolute h-auto drop-shadow-[0_18px_30px_rgba(15,40,80,0.25)] ${person.className}`}
-            style={{ zIndex: index }}
-          />
-        ))}
-      </div>
+      {/* The group photo bleeds off the bottom of the hero, as in the design. */}
+      <img
+        src="/landing/hero-learners.webp"
+        srcSet="/landing/hero-learners-900.webp 900w, /landing/hero-learners.webp 1635w"
+        sizes="(min-width: 1440px) 1440px, 100vw"
+        width={1635}
+        height={962}
+        alt="A group of smiling students taking a selfie together"
+        fetchPriority="high"
+        decoding="async"
+        draggable={false}
+        className="relative mx-auto mt-8 block h-auto w-full max-w-[90rem] select-none pointer-events-none sm:-mt-10 lg:-mt-16"
+      />
     </section>
   );
 }

@@ -1,5 +1,8 @@
 # Landing page illustrations
 
+`hero-learners.webp` and `hero-learners-900.webp` (the hero group photo) were supplied by the
+project owner and are not covered by the licence below.
+
 The 3D illustrations in this folder are from **Fluent Emoji** by Microsoft
 (https://github.com/microsoft/fluentui-emoji), used under the MIT License,
 converted to WebP without other changes.
