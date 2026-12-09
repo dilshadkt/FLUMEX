@@ -7,14 +7,15 @@ export const createBookingSchema = z.object({
   courseId: objectIdSchema,
 });
 
+/** `courseId` lets the course page find the caller's own booking for that course. */
 export const myBookingsQuerySchema = paginationQuerySchema.extend({
   status: z.enum(BOOKING_STATUSES).optional(),
+  courseId: objectIdSchema.optional(),
 });
 
 /** `from` and `to` are inclusive calendar dates on the booking's creation time (UTC). */
 export const adminBookingsQuerySchema = myBookingsQuerySchema
   .extend({
-    courseId: objectIdSchema.optional(),
     email: z.string().trim().toLowerCase().min(1).max(FIELD_LIMITS.EMAIL_MAX).optional(),
     from: isoDateSchema.optional(),
     to: isoDateSchema.optional(),

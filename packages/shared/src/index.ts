@@ -17,3 +17,5 @@ export * from './types/user';
 export * from './types/course';
 export * from './types/booking';
 export * from './types/payment';
+
+export * from './utils/validation';
