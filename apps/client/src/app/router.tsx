@@ -3,6 +3,7 @@ import { FullPageLoader } from '@/components/feedback/LoadingState';
 import { AdminRoute } from '@/routes/AdminRoute';
 import { GuestRoute } from '@/routes/GuestRoute';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { RedirectKeepingSearch } from '@/routes/RedirectKeepingSearch';
 import { AdminLayout } from './layouts/AdminLayout';
 import { AppLayout } from './layouts/AppLayout';
 import { CatalogueLayout } from './layouts/CatalogueLayout';
@@ -10,6 +11,7 @@ import { LandingLayout } from './layouts/LandingLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { RootLayout } from './layouts/RootLayout';
 import { NotFoundPage } from './NotFoundPage';
+import { ProfileLayout } from './layouts/ProfileLayout';
 import { RouteErrorPage } from './RouteErrorPage';
 
 /** Every page is a separate chunk, loaded when its route is first visited. */
@@ -88,8 +90,17 @@ export const router = createBrowserRouter([
                     Component: m.CheckoutPage,
                   })),
               },
+              // The old addresses still work, so bookmarks and emails keep landing somewhere.
+              { path: 'bookings', element: <RedirectKeepingSearch to="/profile" /> },
+              { path: 'payments', element: <RedirectKeepingSearch to="/profile/payments" /> },
+            ],
+          },
+          {
+            path: 'profile',
+            element: <ProfileLayout />,
+            children: [
               {
-                path: 'bookings',
+                index: true,
                 lazy: () =>
                   import('@/features/bookings/pages/MyBookingsPage').then((m) => ({
                     Component: m.MyBookingsPage,

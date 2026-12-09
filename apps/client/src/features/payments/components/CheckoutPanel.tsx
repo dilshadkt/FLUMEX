@@ -130,14 +130,14 @@ function CheckoutStatus({
               <Button size="sm" variant="secondary" onClick={onCheckAgain} isLoading={isChecking}>
                 Check again
               </Button>
-              <ButtonLink to="/bookings" size="sm" variant="ghost">
-                Go to My bookings
+              <ButtonLink to="/profile" size="sm" variant="ghost">
+                Go to My courses
               </ButtonLink>
             </div>
           }
         >
           We have not received the final confirmation yet. It will be confirmed automatically, or
-          refunded if the seat could not be kept. Check My bookings in a few minutes.
+          refunded if the seat could not be kept. Check My courses in a few minutes.
         </Alert>
       );
     case 'confirmed':
@@ -151,7 +151,7 @@ function CheckoutStatus({
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <ButtonLink to="/bookings">My bookings</ButtonLink>
+            <ButtonLink to="/profile">My courses</ButtonLink>
             <ButtonLink to="/courses" variant="secondary">
               Browse more courses
             </ButtonLink>

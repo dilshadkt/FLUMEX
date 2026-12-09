@@ -40,7 +40,7 @@ export function MyBookingsPage() {
 
   return (
     <>
-      <PageHeader title="My bookings" description="Your seats, holds and their payment status." />
+      <PageHeader title="My courses" description="Your seats, holds and their payment status." />
       <Tabs
         label="Filter bookings by status"
         items={STATUS_TABS}

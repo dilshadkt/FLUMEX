@@ -23,11 +23,11 @@ export function CheckoutPage() {
         title="Checkout"
         eyebrow={
           <Link
-            to="/bookings"
+            to="/profile"
             className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            My bookings
+            My courses
           </Link>
         }
       />
