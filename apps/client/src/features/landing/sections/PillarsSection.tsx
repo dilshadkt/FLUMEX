@@ -76,7 +76,7 @@ export function PillarsSection() {
           <Clouds layout="low" className="z-0" />
           <Photo
             slot="hill-student"
-            className="absolute inset-x-0 bottom-0 h-auto w-full"
+            className="absolute inset-x-0 bottom-0 h-72 w-full object-cover object-[78%_bottom] sm:h-auto"
             fallback={
               <>
                 <Hill className="absolute inset-x-0 bottom-0 h-[62%]" />
