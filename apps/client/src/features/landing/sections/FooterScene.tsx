@@ -64,7 +64,7 @@ export function FooterScene() {
         />
       </div>
 
-      <div className="relative bg-linear-to-br from-meadow-light via-meadow to-meadow-dark px-4 pb-8 text-white">
+      <div className="relative bg-linear-to-t from-meadow-dark via-meadow to-[#9EC824] px-4 pb-8 text-white">
         <p
           aria-hidden="true"
           className="-mt-4 text-center font-display text-[24vw] leading-[0.85] font-bold tracking-tight sm:-mt-10 lg:text-[16rem]"
