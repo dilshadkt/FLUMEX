@@ -5,6 +5,7 @@ import { GuestRoute } from '@/routes/GuestRoute';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { AdminLayout } from './layouts/AdminLayout';
 import { AppLayout } from './layouts/AppLayout';
+import { LandingLayout } from './layouts/LandingLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { RootLayout } from './layouts/RootLayout';
 import { NotFoundPage } from './NotFoundPage';
@@ -18,10 +19,22 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <FullPageLoader />,
     children: [
       {
-        element: <PublicLayout />,
+        element: <LandingLayout />,
         children: [
           {
             index: true,
+            lazy: () =>
+              import('@/features/landing/LandingPage').then((m) => ({
+                Component: m.LandingPage,
+              })),
+          },
+        ],
+      },
+      {
+        element: <PublicLayout />,
+        children: [
+          {
+            path: 'courses',
             lazy: () =>
               import('@/features/courses/pages/CoursesPage').then((m) => ({
                 Component: m.CoursesPage,

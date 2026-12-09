@@ -41,7 +41,7 @@ function CourseDetails({ course }: { course: CourseDto }) {
         title={course.title}
         eyebrow={
           <Link
-            to="/"
+            to="/courses"
             className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />

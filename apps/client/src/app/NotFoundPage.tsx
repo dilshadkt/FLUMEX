@@ -14,7 +14,7 @@ export function NotFoundPage({
       icon={Compass}
       title={title}
       description={description}
-      action={<ButtonLink to="/">Browse courses</ButtonLink>}
+      action={<ButtonLink to="/courses">Browse courses</ButtonLink>}
       className="mx-auto max-w-xl"
     />
   );

@@ -79,7 +79,7 @@ export function PaymentHistoryPage() {
             icon={Receipt}
             title="No payments yet"
             description="Payments appear here once you pay for a booking."
-            action={<ButtonLink to="/">Browse courses</ButtonLink>}
+            action={<ButtonLink to="/courses">Browse courses</ButtonLink>}
           />
         }
       >

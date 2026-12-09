@@ -59,7 +59,7 @@ export function MyBookingsPage() {
               icon={Ticket}
               title={tab === 'all' ? 'No bookings yet' : 'No bookings with this status'}
               description="Find a course or workshop you like and book a seat."
-              action={<ButtonLink to="/">Browse courses</ButtonLink>}
+              action={<ButtonLink to="/courses">Browse courses</ButtonLink>}
             />
           }
         >

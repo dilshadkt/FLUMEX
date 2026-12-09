@@ -152,7 +152,7 @@ function CheckoutStatus({
           </div>
           <div className="flex flex-wrap gap-2">
             <ButtonLink to="/bookings">My bookings</ButtonLink>
-            <ButtonLink to="/" variant="secondary">
+            <ButtonLink to="/courses" variant="secondary">
               Browse more courses
             </ButtonLink>
           </div>

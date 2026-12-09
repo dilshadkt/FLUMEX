@@ -18,7 +18,7 @@ export function RouteErrorPage() {
           window.location.reload();
         }}
         action={
-          <ButtonLink to="/" variant="ghost">
+          <ButtonLink to="/courses" variant="ghost">
             Go to courses
           </ButtonLink>
         }
