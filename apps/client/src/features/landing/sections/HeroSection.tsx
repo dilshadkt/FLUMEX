@@ -35,7 +35,7 @@ export function HeroSection() {
       aria-labelledby="hero-title"
       className="relative overflow-hidden bg-linear-to-b from-sky-deep via-sky-soft to-sky-wash pt-36 sm:pt-40"
     >
-      <Backdrop slot="sky-hero" fallback={<Clouds layout="hero" />} />
+      <Backdrop slot="sky-hero" eager fallback={<Clouds layout="hero" />} />
       <div className="relative z-10 mx-auto max-w-4xl px-4 text-center">
         <TrustPill />
         <h1
@@ -48,7 +48,7 @@ export function HeroSection() {
             </span>
           ))}
         </h1>
-        <p className="mx-auto mt-6 max-w-lg text-[0.95rem] leading-relaxed text-slate-700">
+        <p className="mx-auto mt-6 max-w-lg text-[0.95rem] leading-relaxed text-slate-800">
           {HERO.description}
         </p>
         <ButtonLink to="/courses" variant="dark" shape="pill" size="lg" className="mt-8">

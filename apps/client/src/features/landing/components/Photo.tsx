@@ -36,15 +36,18 @@ export function Backdrop({
   slot,
   fallback,
   className,
+  eager,
 }: {
   slot: SlotName;
   fallback?: ReactNode;
   className?: string;
+  eager?: boolean;
 }) {
   return (
     <Photo
       slot={slot}
       fallback={fallback}
+      eager={eager}
       className={cn('absolute inset-0 size-full object-cover', className)}
     />
   );
