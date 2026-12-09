@@ -66,13 +66,13 @@ export function StatementSection() {
           ))}
         </dl>
 
-        <div className="relative mx-auto w-52">
+        <div className="relative mx-auto mt-20 w-52 lg:mt-0">
           <DottedTrail className="absolute hidden sm:block -top-14 left-40 text-slate-400" />
           <PaperPlane className="absolute hidden sm:block -top-24 left-[17.5rem] text-brand-500" />
           <div className="aspect-[3/4] rounded-2xl bg-sky-soft" />
           <Photo
             slot="character-standing"
-            className="absolute -top-16 left-1/2 w-60 max-w-none -translate-x-1/2 drop-shadow-[0_16px_24px_rgba(15,40,80,0.25)]"
+            className="absolute bottom-0 left-1/2 h-[calc(100%+7rem)] w-auto max-w-none -translate-x-1/2 drop-shadow-[0_16px_24px_rgba(15,40,80,0.25)]"
             fallback={
               <Art
                 name="man-tech-ml"
