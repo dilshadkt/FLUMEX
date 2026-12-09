@@ -45,7 +45,7 @@ DALL-E, etc.). Check the tool's terms before using output on a live site.
 | `bolt-blue`             | 900×900   | yes         | "Flexible, self-paced growth"                                 |
 | `brain-fluffy`          | 700×600   | yes         | "Learn by doing" card                                         |
 | `progress-steps`        | 700×600   | yes         | "Progress that's clear" card                                  |
-| `footer-scene`          | 2400×1500 | no          | Closing scene above the giant wordmark                        |
+| `footer-scene`          | 2400×1500 | no          | Closing scene above the giant wordmark (supplied: 8:5 scene)  |
 | `avatar-1` … `avatar-6` | 400×400   | no          | Round portraits: trust pill, quote, instructors, testimonials |
 
 ## Subjects

@@ -4,6 +4,8 @@ import { Art } from '../components/Art';
 import { Clouds } from '../components/Clouds';
 import { Backdrop } from '../components/Photo';
 import { Birds } from '../components/Doodles';
+import { slotUrl } from '../slots';
+import { cn } from '@/lib/cn';
 
 const FOOTER_LINKS = [
   { to: '/', label: 'Home' },
@@ -15,12 +17,19 @@ const FOOTER_LINKS = [
 
 /** The closing scene: sky, a tree, learners on the grass, and the giant wordmark. */
 export function FooterScene() {
+  // A supplied scene sets the height through its own proportions so nobody is cropped out of it.
+  const hasScene = slotUrl('footer-scene') !== undefined;
   return (
     <footer className="relative overflow-hidden">
-      <div className="relative h-[34rem] bg-linear-to-b from-sky-deep via-sky-soft to-sky-wash pt-32 sm:h-[40rem]">
+      <div
+        className={cn(
+          'relative bg-linear-to-b from-sky-deep via-sky-soft to-sky-wash',
+          hasScene ? 'h-[75vw] sm:h-[min(62.5vw,60rem)]' : 'h-[34rem] pt-32 sm:h-[40rem]',
+        )}
+      >
         <Backdrop
           slot="footer-scene"
-          className="object-bottom"
+          className="object-center"
           fallback={
             <>
               <Clouds layout="band" />
