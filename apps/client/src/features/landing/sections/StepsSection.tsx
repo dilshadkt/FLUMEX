@@ -58,7 +58,7 @@ export function StepsSection() {
                 />
                 <Photo
                   slot={flipped ? 'bolt-blue' : 'bolt-orange'}
-                  className="relative w-72 drop-shadow-[0_30px_40px_rgba(15,40,80,0.25)] sm:w-96"
+                  className="relative w-52 drop-shadow-[0_30px_40px_rgba(15,40,80,0.25)] sm:w-72"
                   fallback={
                     <Art
                       name="bolt"
