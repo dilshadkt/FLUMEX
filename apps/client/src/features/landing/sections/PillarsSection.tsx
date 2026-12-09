@@ -12,12 +12,12 @@ function Pillar({ pillar }: { pillar: PillarCard }) {
   const [back, front] = pillar.art;
   const [backTile, frontTile] = pillar.tiles;
   return (
-    <li className="flex h-80 flex-col overflow-hidden rounded-2xl bg-white/90 p-5 shadow-float ring-1 ring-white backdrop-blur">
+    <li className="flex h-[22rem] flex-col overflow-hidden rounded-2xl bg-white/90 p-5 shadow-float ring-1 ring-white backdrop-blur">
       <p className="text-sm text-slate-500">{pillar.eyebrow}</p>
       <h3 className="mt-1 font-display text-3xl text-ink">{pillar.title}</h3>
       <Photo
         slot={pillar.slot}
-        className="mt-auto -mb-5 h-48 w-[calc(100%+2.5rem)] max-w-none -translate-x-5 object-contain object-bottom"
+        className="mt-auto h-56 w-full object-contain object-bottom"
         fallback={
           <div className="relative mt-auto h-44">
             <div
