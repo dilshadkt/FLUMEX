@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn';
 import { Art } from '../components/Art';
+import { Avatar, Backdrop } from '../components/Photo';
 import { Clouds } from '../components/Clouds';
 import { SwoopArrow } from '../components/Doodles';
 import { Scallops } from '../components/Scallops';
@@ -26,9 +27,7 @@ function Letter({ testimonial, tilt }: { testimonial: Testimonial; tilt: string 
         <p className="mt-4 text-[0.95rem] leading-relaxed text-slate-600">{testimonial.quote}</p>
       </blockquote>
       <figcaption className="mt-6 flex items-center gap-3">
-        <span className="grid size-14 place-items-center rounded-full bg-amber-200">
-          <Art name={testimonial.avatar} className="size-11" />
-        </span>
+        <Avatar id={testimonial.avatarId} fallback={testimonial.avatar} className="size-14" />
         <span>
           <span className="block text-lg text-ink">{testimonial.name}</span>
           <span className="block text-sm text-slate-500">{testimonial.role}</span>
@@ -44,7 +43,11 @@ export function TestimonialsSection() {
     <section aria-labelledby="testimonials-title" className="relative bg-white pt-16">
       <Scallops className="text-sky-soft" />
       <div className="relative overflow-hidden bg-sky-soft pb-0">
-        <Clouds layout="low" className="top-1/3" />
+        <Backdrop
+          slot="sky-clouds"
+          fallback={<Clouds layout="low" className="top-1/3" />}
+          className="top-1/3 h-2/3 [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"
+        />
         <div className="relative mx-auto max-w-4xl px-4 pt-4 text-center">
           <p className="text-slate-600">Testimonials</p>
           <h2

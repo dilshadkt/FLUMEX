@@ -1,5 +1,6 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Art } from '../components/Art';
+import { Photo } from '../components/Photo';
 import { SectionHeading } from '../components/SectionHeading';
 import { TornHighlight } from '../components/TornHighlight';
 import { PHILOSOPHY } from '../content';
@@ -28,10 +29,17 @@ export function PhilosophySection() {
             key={item.title}
             className="flex flex-col items-center rounded-[1.75rem] bg-white px-8 pt-10 pb-8 text-center shadow-float"
           >
-            <Art
-              name={item.art}
-              className="size-40 animate-float motion-reduce:animate-none"
+            <Photo
+              slot={item.slot}
+              className="h-44 w-auto animate-float motion-reduce:animate-none"
               style={{ animationDelay: `${index * -3}s` }}
+              fallback={
+                <Art
+                  name={item.art}
+                  className="size-40 animate-float motion-reduce:animate-none"
+                  style={{ animationDelay: `${index * -3}s` }}
+                />
+              }
             />
             <h3 className="mt-8 font-display text-2xl text-ink">{item.title}</h3>
             <p className="mt-3 max-w-64 text-sm text-slate-500">{item.description}</p>

@@ -8,7 +8,9 @@ import { useCourses } from '@/features/courses/hooks';
 import { cn } from '@/lib/cn';
 import { formatDate, formatMoney, pluralize } from '@/lib/format';
 import { AVATARS, pickFor, type ArtName } from '../art';
+import type { AvatarId, SlotName } from '../slots';
 import { Art } from '../components/Art';
+import { Avatar, Photo } from '../components/Photo';
 import { SectionHeading } from '../components/SectionHeading';
 import { TornHighlight } from '../components/TornHighlight';
 
@@ -22,26 +24,36 @@ const TONES = [
   'from-fuchsia-200/80 via-purple-50',
 ];
 
-const TOPIC_ART: [RegExp, ArtName][] = [
-  [/machine learning|\bai\b|automation/i, 'robot'],
-  [/data|visuali[sz]|analytics|d3/i, 'chart'],
-  [/design|ux|ui\b|writing/i, 'palette'],
-  [/security|api|node/i, 'bolt'],
-  [/system|architecture|masterclass/i, 'bar-chart'],
-  [/git|devops|deploy/i, 'rocket'],
-  [/react|typescript|javascript|web/i, 'laptop'],
-  [/marketing/i, 'megaphone'],
+interface TopicImage {
+  pattern: RegExp;
+  slot: SlotName;
+  art: ArtName;
+}
+
+/** First match wins, so the more specific topics come first. */
+const TOPIC_IMAGES: TopicImage[] = [
+  { pattern: /machine learning|\bai\b|automation/i, slot: 'course-ai', art: 'robot' },
+  { pattern: /data|visuali[sz]|analytics|d3/i, slot: 'course-data', art: 'chart' },
+  { pattern: /system|architecture|masterclass/i, slot: 'course-systems', art: 'bar-chart' },
+  { pattern: /design|ux|ui\b|writing/i, slot: 'course-design', art: 'palette' },
+  { pattern: /security|api|node|git|devops|deploy/i, slot: 'course-backend', art: 'bolt' },
+  { pattern: /react|typescript|javascript|web|css|html/i, slot: 'course-web', art: 'laptop' },
 ];
 
-function artForCourse(course: CourseDto): ArtName {
-  return (
-    TOPIC_ART.find(([pattern]) => pattern.test(course.title))?.[1] ??
-    pickFor(course.slug, ['books', 'bulb', 'brain', 'grad-cap'] as const)
-  );
+const AVATAR_IDS: readonly AvatarId[] = [1, 2, 3, 4, 5, 6];
+
+function imageForCourse(course: CourseDto): { slot: SlotName; art: ArtName } {
+  const match = TOPIC_IMAGES.find(({ pattern }) => pattern.test(course.title));
+  if (match) return match;
+  return {
+    slot: 'course-web',
+    art: pickFor(course.slug, ['books', 'bulb', 'brain', 'grad-cap'] as const),
+  };
 }
 
 function ShowcaseCard({ course, tone }: { course: CourseDto; tone: string }) {
   const isOnline = /online|remote|zoom|virtual/i.test(course.location);
+  const image = imageForCourse(course);
   return (
     <li className="group relative flex flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-float ring-1 ring-white transition-transform hover:-translate-y-1">
       <div className={cn('relative h-56 bg-linear-to-b to-white', tone)}>
@@ -53,9 +65,15 @@ function ShowcaseCard({ course, tone }: { course: CourseDto; tone: string }) {
             {isOnline ? 'Online' : 'In person'}
           </span>
         </div>
-        <Art
-          name={artForCourse(course)}
-          className="absolute bottom-2 left-1/2 w-36 -translate-x-1/2 drop-shadow-[0_14px_20px_rgba(15,40,80,0.2)] transition-transform duration-300 group-hover:scale-105"
+        <Photo
+          slot={image.slot}
+          className="absolute inset-x-0 bottom-0 h-44 w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-105"
+          fallback={
+            <Art
+              name={image.art}
+              className="absolute bottom-2 left-1/2 w-36 -translate-x-1/2 drop-shadow-[0_14px_20px_rgba(15,40,80,0.2)] transition-transform duration-300 group-hover:scale-105"
+            />
+          }
         />
       </div>
 
@@ -89,9 +107,11 @@ function ShowcaseCard({ course, tone }: { course: CourseDto; tone: string }) {
           </li>
         </ul>
         <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4">
-          <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-sky-soft">
-            <Art name={pickFor(course.instructor, AVATARS)} className="size-9 translate-y-1" />
-          </span>
+          <Avatar
+            id={pickFor(course.instructor, AVATAR_IDS)}
+            fallback={pickFor(course.instructor, AVATARS)}
+            className="size-10"
+          />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-ink">{course.instructor}</span>
             <span className="block text-xs text-slate-500">Instructor</span>

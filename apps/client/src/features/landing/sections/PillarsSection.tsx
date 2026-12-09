@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn';
 import { Art } from '../components/Art';
 import { Clouds } from '../components/Clouds';
 import { Hill } from '../components/Hill';
+import { Backdrop, Photo } from '../components/Photo';
 import { SectionHeading } from '../components/SectionHeading';
 import { TornHighlight } from '../components/TornHighlight';
 import { PILLARS, type PillarCard } from '../content';
@@ -14,24 +15,30 @@ function Pillar({ pillar }: { pillar: PillarCard }) {
     <li className="flex h-80 flex-col overflow-hidden rounded-2xl bg-white/90 p-5 shadow-float ring-1 ring-white backdrop-blur">
       <p className="text-sm text-slate-500">{pillar.eyebrow}</p>
       <h3 className="mt-1 font-display text-3xl text-ink">{pillar.title}</h3>
-      <div className="relative mt-auto h-44">
-        <div
-          className={cn(
-            'absolute bottom-0 left-0 grid aspect-[4/5] w-[52%] -rotate-6 place-items-center rounded-2xl bg-linear-to-br shadow-md',
-            backTile,
-          )}
-        >
-          <Art name={back} className="w-[78%]" />
-        </div>
-        <div
-          className={cn(
-            'absolute right-0 -bottom-4 grid aspect-[4/5] w-[52%] rotate-6 place-items-center rounded-2xl bg-linear-to-br shadow-lg',
-            frontTile,
-          )}
-        >
-          <Art name={front} className="w-[78%]" />
-        </div>
-      </div>
+      <Photo
+        slot={pillar.slot}
+        className="mt-auto -mb-5 h-48 w-[calc(100%+2.5rem)] max-w-none -translate-x-5 object-contain object-bottom"
+        fallback={
+          <div className="relative mt-auto h-44">
+            <div
+              className={cn(
+                'absolute bottom-0 left-0 grid aspect-[4/5] w-[52%] -rotate-6 place-items-center rounded-2xl bg-linear-to-br shadow-md',
+                backTile,
+              )}
+            >
+              <Art name={back} className="w-[78%]" />
+            </div>
+            <div
+              className={cn(
+                'absolute right-0 -bottom-4 grid aspect-[4/5] w-[52%] rotate-6 place-items-center rounded-2xl bg-linear-to-br shadow-lg',
+                frontTile,
+              )}
+            >
+              <Art name={front} className="w-[78%]" />
+            </div>
+          </div>
+        }
+      />
     </li>
   );
 }
@@ -54,7 +61,11 @@ export function PillarsSection() {
       />
 
       <div className="relative mt-14 bg-linear-to-b from-white via-sky-wash to-sky-soft">
-        <Clouds layout="band" />
+        <Backdrop
+          slot="sky-clouds"
+          fallback={<Clouds layout="band" />}
+          className="[mask-image:linear-gradient(to_bottom,transparent,black_30%)]"
+        />
         <ul className="relative mx-auto grid max-w-6xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {PILLARS.map((pillar) => (
             <Pillar key={pillar.title} pillar={pillar} />
@@ -63,7 +74,19 @@ export function PillarsSection() {
 
         <div className="relative mt-6 h-[26rem] sm:h-[30rem]">
           <Clouds layout="low" className="z-0" />
-          <Hill className="absolute inset-x-0 bottom-0 h-[62%]" />
+          <Photo
+            slot="hill-student"
+            className="absolute inset-x-0 bottom-0 h-auto w-full"
+            fallback={
+              <>
+                <Hill className="absolute inset-x-0 bottom-0 h-[62%]" />
+                <Art
+                  name="hand-up-ml"
+                  className="absolute right-[4%] bottom-0 w-56 drop-shadow-[0_20px_30px_rgba(20,50,20,0.35)] sm:w-80"
+                />
+              </>
+            }
+          />
           <ButtonLink
             to="/courses"
             variant="dark"
@@ -72,10 +95,6 @@ export function PillarsSection() {
           >
             Start learning
           </ButtonLink>
-          <Art
-            name="hand-up-ml"
-            className="absolute right-[4%] bottom-0 w-56 drop-shadow-[0_20px_30px_rgba(20,50,20,0.35)] sm:w-80"
-          />
         </div>
       </div>
     </section>

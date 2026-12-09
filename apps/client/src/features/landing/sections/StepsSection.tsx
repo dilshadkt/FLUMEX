@@ -1,6 +1,7 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { cn } from '@/lib/cn';
 import { Art } from '../components/Art';
+import { Photo } from '../components/Photo';
 import { CurlyArrow } from '../components/Doodles';
 import { SectionHeading } from '../components/SectionHeading';
 import { TornHighlight } from '../components/TornHighlight';
@@ -55,12 +56,18 @@ export function StepsSection() {
                     flipped ? 'bg-sky-soft' : 'bg-amber-100',
                   )}
                 />
-                <Art
-                  name="bolt"
-                  className={cn(
-                    'relative w-64 drop-shadow-[0_30px_40px_rgba(15,40,80,0.25)] sm:w-80',
-                    flipped ? '-rotate-12 hue-rotate-[175deg] saturate-150' : 'rotate-12',
-                  )}
+                <Photo
+                  slot={flipped ? 'bolt-blue' : 'bolt-orange'}
+                  className="relative w-72 drop-shadow-[0_30px_40px_rgba(15,40,80,0.25)] sm:w-96"
+                  fallback={
+                    <Art
+                      name="bolt"
+                      className={cn(
+                        'relative w-64 drop-shadow-[0_30px_40px_rgba(15,40,80,0.25)] sm:w-80',
+                        flipped ? '-rotate-12 hue-rotate-[175deg] saturate-150' : 'rotate-12',
+                      )}
+                    />
+                  }
                 />
               </div>
             </li>

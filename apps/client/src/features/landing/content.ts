@@ -1,4 +1,5 @@
 import type { ArtName } from './art';
+import type { AvatarId, SlotName } from './slots';
 
 /**
  * Landing page copy. Everything here describes what Flumex actually does; the one exception is
@@ -46,6 +47,7 @@ export const STATS_ASIDE = [
 ] as const;
 
 export interface PillarCard {
+  slot: SlotName;
   eyebrow: string;
   title: string;
   art: [ArtName, ArtName];
@@ -55,24 +57,28 @@ export interface PillarCard {
 
 export const PILLARS: PillarCard[] = [
   {
+    slot: 'pillar-courses',
     eyebrow: 'Build your foundation',
     title: 'Courses',
     art: ['books', 'student-m'],
     tiles: ['from-rose-100 to-amber-50', 'from-sky-100 to-indigo-50'],
   },
   {
+    slot: 'pillar-workshops',
     eyebrow: 'Apply what you learn',
     title: 'Workshops',
     art: ['laptop', 'rocket'],
     tiles: ['from-emerald-100 to-sky-100', 'from-sky-200 to-blue-50'],
   },
   {
+    slot: 'pillar-progress',
     eyebrow: 'See your improvement',
     title: 'Progress',
     art: ['bulb', 'bar-chart'],
     tiles: ['from-amber-200 to-yellow-100', 'from-rose-300 to-red-200'],
   },
   {
+    slot: 'pillar-outcomes',
     eyebrow: 'Grow without limits',
     title: 'Outcomes',
     art: ['trophy', 'grad-cap'],
@@ -86,6 +92,7 @@ export interface Testimonial {
   name: string;
   role: string;
   avatar: ArtName;
+  avatarId: AvatarId;
 }
 
 /** Sample stories (see the note at the top of this file). */
@@ -97,6 +104,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: 'Ananya',
     role: 'React course learner',
     avatar: 'woman-student-ml',
+    avatarId: 1,
   },
   {
     headline: '“Flumex helped me build real skills, not just theory.”',
@@ -105,6 +113,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: 'Rohan',
     role: 'Workshop attendee',
     avatar: 'man-student-md',
+    avatarId: 2,
   },
   {
     headline: 'This changed how I learn online.',
@@ -113,6 +122,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: 'Fatima',
     role: 'Data visualization learner',
     avatar: 'woman-tech-m',
+    avatarId: 3,
   },
 ];
 
@@ -133,15 +143,23 @@ export const STEPS = [
 
 export const PHILOSOPHY = [
   {
+    slot: 'brain-fluffy',
     art: 'brain',
     title: 'Learn by doing',
     description: 'Hands-on lessons and real-world projects help you apply skills immediately.',
     cta: 'Browse courses',
   },
   {
+    slot: 'progress-steps',
     art: 'flag',
     title: 'Progress that’s clear',
     description: 'Track every booking and payment in one place, and move forward with purpose.',
     cta: 'Get started',
   },
-] as const satisfies readonly { art: ArtName; title: string; description: string; cta: string }[];
+] as const satisfies readonly {
+  slot: SlotName;
+  art: ArtName;
+  title: string;
+  description: string;
+  cta: string;
+}[];

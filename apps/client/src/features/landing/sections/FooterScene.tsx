@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { Art } from '../components/Art';
 import { Clouds } from '../components/Clouds';
+import { Backdrop } from '../components/Photo';
 import { Birds } from '../components/Doodles';
 
 const FOOTER_LINKS = [
@@ -17,33 +18,41 @@ export function FooterScene() {
   return (
     <footer className="relative overflow-hidden">
       <div className="relative h-[34rem] bg-linear-to-b from-sky-deep via-sky-soft to-sky-wash pt-32 sm:h-[40rem]">
-        <Clouds layout="band" />
-        <Birds className="absolute top-36 left-[4%] w-[60%] text-slate-500/70" />
-        <Art
-          name="tree"
-          className="absolute right-[-4%] bottom-16 w-[48%] max-w-[34rem] sm:right-[2%]"
-        />
+        <Backdrop
+          slot="footer-scene"
+          className="object-bottom"
+          fallback={
+            <>
+              <Clouds layout="band" />
+              <Birds className="absolute top-36 left-[4%] w-[60%] text-slate-500/70" />
+              <Art
+                name="tree"
+                className="absolute right-[-4%] bottom-16 w-[48%] max-w-[34rem] sm:right-[2%]"
+              />
 
-        {/* Grass, rising in front of the tree. */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-meadow-light to-meadow"
-          style={{ borderRadius: '60% 40% 0 0 / 40px 30px 0 0' }}
-        />
+              {/* Grass, rising in front of the tree. */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-meadow-light to-meadow"
+                style={{ borderRadius: '60% 40% 0 0 / 40px 30px 0 0' }}
+              />
 
-        <div className="absolute inset-x-0 bottom-10 mx-auto flex max-w-3xl items-end justify-center px-4">
-          <div className="mr-2 mb-2 flex flex-col items-center">
-            <Art name="apple" className="w-12" />
-            <Art name="books" className="-mt-3 w-24 sm:w-28" />
-          </div>
-          <Art name="woman-student-ml" className="-mr-6 w-36 sm:w-48" />
-          <div className="relative">
-            <Art name="man-student-md" className="w-40 sm:w-52" />
-            <Art name="laptop" className="absolute -right-8 bottom-0 w-24 sm:w-28" />
-          </div>
-          <Art name="woman-tech-m" className="-ml-2 w-36 sm:w-48" />
-          <Art name="seedling" className="mb-1 ml-2 w-12" />
-        </div>
+              <div className="absolute inset-x-0 bottom-10 mx-auto flex max-w-3xl items-end justify-center px-4">
+                <div className="mr-2 mb-2 flex flex-col items-center">
+                  <Art name="apple" className="w-12" />
+                  <Art name="books" className="-mt-3 w-24 sm:w-28" />
+                </div>
+                <Art name="woman-student-ml" className="-mr-6 w-36 sm:w-48" />
+                <div className="relative">
+                  <Art name="man-student-md" className="w-40 sm:w-52" />
+                  <Art name="laptop" className="absolute -right-8 bottom-0 w-24 sm:w-28" />
+                </div>
+                <Art name="woman-tech-m" className="-ml-2 w-36 sm:w-48" />
+                <Art name="seedling" className="mb-1 ml-2 w-12" />
+              </div>
+            </>
+          }
+        />
       </div>
 
       <div className="relative bg-linear-to-br from-meadow-light via-meadow to-meadow-dark px-4 pb-8 text-white">

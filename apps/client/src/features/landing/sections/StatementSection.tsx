@@ -1,6 +1,7 @@
 import { Quote } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Art } from '../components/Art';
+import { Avatar, Photo } from '../components/Photo';
 import { DottedTrail, PaperPlane } from '../components/Doodles';
 import { STATS, STATS_ASIDE } from '../content';
 
@@ -24,13 +25,19 @@ export function StatementSection() {
           Platform that
           <InlineArt>
             <span className="flex -space-x-4">
-              {(['man-student-md', 'tech-d', 'woman-tech-m'] as const).map((name, index) => (
-                <span
-                  key={name}
-                  className={`grid size-11 place-items-center rounded-full ring-3 ring-white sm:size-16 ${['bg-amber-200', 'bg-sky-300', 'bg-rose-200'][index] ?? ''}`}
-                >
-                  <Art name={name} className="size-9 sm:size-13" />
-                </span>
+              {(
+                [
+                  [4, 'man-student-md'],
+                  [5, 'tech-d'],
+                  [6, 'woman-tech-m'],
+                ] as const
+              ).map(([id, fallback]) => (
+                <Avatar
+                  key={id}
+                  id={id}
+                  fallback={fallback}
+                  className="size-11 ring-3 ring-white sm:size-16"
+                />
               ))}
             </span>
           </InlineArt>
@@ -63,9 +70,15 @@ export function StatementSection() {
           <DottedTrail className="absolute hidden sm:block -top-14 left-40 text-slate-400" />
           <PaperPlane className="absolute hidden sm:block -top-24 left-[17.5rem] text-brand-500" />
           <div className="aspect-[3/4] rounded-2xl bg-sky-soft" />
-          <Art
-            name="man-tech-ml"
-            className="absolute -top-12 left-1/2 w-60 max-w-none -translate-x-1/2 drop-shadow-[0_16px_24px_rgba(15,40,80,0.25)]"
+          <Photo
+            slot="character-standing"
+            className="absolute -top-16 left-1/2 w-60 max-w-none -translate-x-1/2 drop-shadow-[0_16px_24px_rgba(15,40,80,0.25)]"
+            fallback={
+              <Art
+                name="man-tech-ml"
+                className="absolute -top-12 left-1/2 w-60 max-w-none -translate-x-1/2 drop-shadow-[0_16px_24px_rgba(15,40,80,0.25)]"
+              />
+            }
           />
         </div>
 

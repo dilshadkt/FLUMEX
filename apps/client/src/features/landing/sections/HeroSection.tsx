@@ -1,8 +1,8 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useCourses } from '@/features/courses/hooks';
 import { pluralize } from '@/lib/format';
-import { Art } from '../components/Art';
 import { Clouds } from '../components/Clouds';
+import { Avatar, Backdrop } from '../components/Photo';
 import { HERO } from '../content';
 
 function TrustPill() {
@@ -14,13 +14,14 @@ function TrustPill() {
   return (
     <p className="inline-flex items-center gap-2 rounded-full bg-white/55 py-1.5 pr-4 pl-1.5 text-sm text-slate-700 ring-1 ring-white/70 backdrop-blur">
       <span className="flex -space-x-2">
-        {(['woman-tech-m', 'man-student-md', 'artist-m'] as const).map((name) => (
-          <span
-            key={name}
-            className="grid size-7 place-items-center rounded-full bg-sky-soft ring-2 ring-white"
-          >
-            <Art name={name} eager className="size-6" />
-          </span>
+        {(
+          [
+            [1, 'woman-student-ml'],
+            [2, 'man-student-md'],
+            [3, 'woman-tech-m'],
+          ] as const
+        ).map(([id, fallback]) => (
+          <Avatar key={id} id={id} fallback={fallback} eager className="size-7 ring-2 ring-white" />
         ))}
       </span>
       {label}
@@ -34,7 +35,7 @@ export function HeroSection() {
       aria-labelledby="hero-title"
       className="relative overflow-hidden bg-linear-to-b from-sky-deep via-sky-soft to-sky-wash pt-36 sm:pt-40"
     >
-      <Clouds layout="hero" />
+      <Backdrop slot="sky-hero" fallback={<Clouds layout="hero" />} />
       <div className="relative z-10 mx-auto max-w-4xl px-4 text-center">
         <TrustPill />
         <h1
