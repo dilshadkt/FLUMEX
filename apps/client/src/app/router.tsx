@@ -1,0 +1,139 @@
+import { createBrowserRouter, Navigate } from 'react-router';
+import { FullPageLoader } from '@/components/feedback/LoadingState';
+import { AdminRoute } from '@/routes/AdminRoute';
+import { GuestRoute } from '@/routes/GuestRoute';
+import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { AdminLayout } from './layouts/AdminLayout';
+import { AppLayout } from './layouts/AppLayout';
+import { PublicLayout } from './layouts/PublicLayout';
+import { RootLayout } from './layouts/RootLayout';
+import { NotFoundPage } from './NotFoundPage';
+import { RouteErrorPage } from './RouteErrorPage';
+
+/** Every page is a separate chunk, loaded when its route is first visited. */
+export const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    errorElement: <RouteErrorPage />,
+    hydrateFallbackElement: <FullPageLoader />,
+    children: [
+      {
+        element: <PublicLayout />,
+        children: [
+          {
+            index: true,
+            lazy: () =>
+              import('@/features/courses/pages/CoursesPage').then((m) => ({
+                Component: m.CoursesPage,
+              })),
+          },
+          {
+            path: 'courses/:slug',
+            lazy: () =>
+              import('@/features/courses/pages/CourseDetailsPage').then((m) => ({
+                Component: m.CourseDetailsPage,
+              })),
+          },
+          {
+            element: <GuestRoute />,
+            children: [
+              {
+                path: 'login',
+                lazy: () =>
+                  import('@/features/auth/pages/LoginPage').then((m) => ({
+                    Component: m.LoginPage,
+                  })),
+              },
+              {
+                path: 'register',
+                lazy: () =>
+                  import('@/features/auth/pages/RegisterPage').then((m) => ({
+                    Component: m.RegisterPage,
+                  })),
+              },
+            ],
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              {
+                path: 'checkout/:bookingId',
+                lazy: () =>
+                  import('@/features/payments/pages/CheckoutPage').then((m) => ({
+                    Component: m.CheckoutPage,
+                  })),
+              },
+              {
+                path: 'bookings',
+                lazy: () =>
+                  import('@/features/bookings/pages/MyBookingsPage').then((m) => ({
+                    Component: m.MyBookingsPage,
+                  })),
+              },
+              {
+                path: 'payments',
+                lazy: () =>
+                  import('@/features/payments/pages/PaymentHistoryPage').then((m) => ({
+                    Component: m.PaymentHistoryPage,
+                  })),
+              },
+            ],
+          },
+        ],
+      },
+      {
+        path: 'admin',
+        element: <AdminRoute />,
+        children: [
+          {
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <Navigate to="courses" replace /> },
+              {
+                path: 'courses',
+                lazy: () =>
+                  import('@/features/admin/courses/pages/AdminCoursesPage').then((m) => ({
+                    Component: m.AdminCoursesPage,
+                  })),
+              },
+              {
+                path: 'courses/new',
+                lazy: () =>
+                  import('@/features/admin/courses/pages/AdminCourseCreatePage').then((m) => ({
+                    Component: m.AdminCourseCreatePage,
+                  })),
+              },
+              {
+                path: 'courses/:id/edit',
+                lazy: () =>
+                  import('@/features/admin/courses/pages/AdminCourseEditPage').then((m) => ({
+                    Component: m.AdminCourseEditPage,
+                  })),
+              },
+              {
+                path: 'bookings',
+                lazy: () =>
+                  import('@/features/admin/bookings/AdminBookingsPage').then((m) => ({
+                    Component: m.AdminBookingsPage,
+                  })),
+              },
+              {
+                path: 'payments',
+                lazy: () =>
+                  import('@/features/admin/payments/AdminPaymentsPage').then((m) => ({
+                    Component: m.AdminPaymentsPage,
+                  })),
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+]);
