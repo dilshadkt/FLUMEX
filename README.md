@@ -249,14 +249,14 @@ Not covered by automated tests: a real call to Razorpay. Check that by hand with
 
 ## 9. Screenshots and demo video
 
-Screenshots (captured in mock mode, with simulated payments) are in [docs/screenshots/](docs/screenshots):
+Screenshots (captured in mock mode, except the Razorpay checkout, which is the real test-mode popup) are in [docs/screenshots/](docs/screenshots):
 
 |                                                                                            |                                                                 |
 | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | [Landing](docs/screenshots/01-landing.png)                                                 | [Course listing](docs/screenshots/02-course-listing.png)        |
 | [Login](docs/screenshots/03-login.png)                                                     | [Course details](docs/screenshots/04-course-details.png)        |
 | [My bookings](docs/screenshots/05-my-bookings.png)                                         | [Checkout](docs/screenshots/06-checkout.png)                    |
-| [Razorpay checkout (mock)](docs/screenshots/07-checkout-mock-razorpay.png)                 | [Booking confirmed](docs/screenshots/08-checkout-confirmed.png) |
+| [Razorpay checkout (test mode)](docs/screenshots/07-checkout-razorpay.png)                 | [Booking confirmed](docs/screenshots/08-checkout-confirmed.png) |
 | [Payment history](docs/screenshots/09-payment-history.png)                                 | [Admin courses](docs/screenshots/10-admin-courses.png)          |
 | [Admin course form](docs/screenshots/11-admin-course-form.png)                             | [Admin bookings](docs/screenshots/12-admin-bookings.png)        |
 | [Admin payments and reconciliation](docs/screenshots/13-admin-payments-reconciliation.png) |                                                                 |

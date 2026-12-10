@@ -17,10 +17,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [user, setUser] = useState<UserDto | null>(null);
   const [isRestoring, setIsRestoring] = useState(true);
+  const [hasLoggedOut, setHasLoggedOut] = useState(false);
 
   useEffect(() => {
     return authSession.subscribe((nextUser, reason) => {
       setUser(nextUser);
+      setHasLoggedOut(reason === 'logout');
       if (reason === 'logout' || reason === 'expired') queryClient.clear();
       if (reason === 'expired') toast.info('Your session has ended', 'Please log in again.');
     });
@@ -41,8 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       status: isRestoring ? 'loading' : user ? 'authenticated' : 'anonymous',
+      hasLoggedOut,
     }),
-    [user, isRestoring],
+    [user, isRestoring, hasLoggedOut],
   );
 
   if (isRestoring) return <FullPageLoader label="Restoring your session…" />;

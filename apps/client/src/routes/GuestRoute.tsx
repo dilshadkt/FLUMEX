@@ -1,11 +1,13 @@
 import { Navigate, Outlet, useSearchParams } from 'react-router';
 import { useAuth } from '@/features/auth/hooks';
-import { REDIRECT_PARAM, safeRedirectPath } from '@/lib/redirect';
+import { pathAfterLogin, REDIRECT_PARAM } from '@/lib/redirect';
 
 /** Login and register: a signed-in user is sent on to where they were going. */
 export function GuestRoute() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [searchParams] = useSearchParams();
-  if (user) return <Navigate to={safeRedirectPath(searchParams.get(REDIRECT_PARAM))} replace />;
+  if (user) {
+    return <Navigate to={pathAfterLogin(searchParams.get(REDIRECT_PARAM), isAdmin)} replace />;
+  }
   return <Outlet />;
 }

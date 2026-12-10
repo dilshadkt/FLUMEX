@@ -6,9 +6,11 @@ import { loginPathWithRedirect } from '@/lib/redirect';
  * Admins only. This only hides screens; the server checks the role on every admin endpoint.
  */
 export function AdminRoute() {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, hasLoggedOut } = useAuth();
   const location = useLocation();
   if (!user) {
+    // As in ProtectedRoute: logging out does not remember the page for the next login.
+    if (hasLoggedOut) return <Navigate to="/" replace />;
     return <Navigate to={loginPathWithRedirect(location.pathname + location.search)} replace />;
   }
   if (!isAdmin) return <Navigate to="/" replace />;

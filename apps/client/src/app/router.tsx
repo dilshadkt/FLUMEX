@@ -89,11 +89,17 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               {
-                path: 'checkout/:bookingId',
-                lazy: () =>
-                  import('@/features/payments/pages/CheckoutPage').then((m) => ({
-                    Component: m.CheckoutPage,
-                  })),
+                // Paying is for learners: an admin can see any booking, but cannot pay one.
+                element: <LearnerRoute />,
+                children: [
+                  {
+                    path: 'checkout/:bookingId',
+                    lazy: () =>
+                      import('@/features/payments/pages/CheckoutPage').then((m) => ({
+                        Component: m.CheckoutPage,
+                      })),
+                  },
+                ],
               },
               // The old addresses still work, so bookmarks and emails keep landing somewhere.
               { path: 'bookings', element: <RedirectKeepingSearch to="/profile/courses" /> },

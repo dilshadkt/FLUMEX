@@ -10,10 +10,17 @@ import { ProtectedRoute } from './ProtectedRoute';
 
 const GUARDS = { protected: ProtectedRoute, admin: AdminRoute, learner: LearnerRoute };
 
-function renderGuarded(guard: keyof typeof GUARDS, user: UserDto | null, path: string) {
+function renderGuarded(
+  guard: keyof typeof GUARDS,
+  user: UserDto | null,
+  path: string,
+  { hasLoggedOut = false } = {},
+) {
   const Guard = GUARDS[guard];
   return render(
-    <AuthContext.Provider value={{ status: user ? 'authenticated' : 'anonymous', user }}>
+    <AuthContext.Provider
+      value={{ status: user ? 'authenticated' : 'anonymous', user, hasLoggedOut }}
+    >
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/login" element={<LocationProbe />} />
@@ -39,6 +46,13 @@ describe('ProtectedRoute', () => {
     expect(screen.queryByText('My bookings')).not.toBeInTheDocument();
   });
 
+  it('sends someone who just logged out home, without remembering the page', () => {
+    renderGuarded('protected', null, '/bookings', { hasLoggedOut: true });
+
+    expect(screen.getByText('Home page')).toBeInTheDocument();
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+  });
+
   it('renders the page for a signed-in user', () => {
     renderGuarded('protected', TEST_USER, '/bookings');
 
@@ -51,6 +65,12 @@ describe('AdminRoute', () => {
     renderGuarded('admin', null, '/admin/courses');
 
     expect(screen.getByTestId('location')).toHaveTextContent('/login?redirect=%2Fadmin%2Fcourses');
+  });
+
+  it('sends an admin who just logged out home', () => {
+    renderGuarded('admin', null, '/admin/courses', { hasLoggedOut: true });
+
+    expect(screen.getByText('Home page')).toBeInTheDocument();
   });
 
   it('sends a signed-in non-admin home, without showing the admin page', () => {

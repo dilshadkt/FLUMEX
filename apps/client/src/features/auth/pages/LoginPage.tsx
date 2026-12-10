@@ -8,7 +8,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { errorMessage } from '@/lib/apiError';
 import { applyServerFieldErrors } from '@/lib/forms';
-import { REDIRECT_PARAM, safeRedirectPath } from '@/lib/redirect';
+import { pathAfterLogin, REDIRECT_PARAM, safeRedirectPath } from '@/lib/redirect';
 import { AuthCard } from '../components/AuthCard';
 import { authInputClassName } from '../components/authStyles';
 import { PasswordInput } from '../components/PasswordInput';
@@ -20,8 +20,7 @@ const LOGIN_FIELDS = ['email', 'password'] as const;
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const requestedPath = searchParams.get(REDIRECT_PARAM);
-  const redirectTo = safeRedirectPath(requestedPath);
+  const redirectTo = safeRedirectPath(searchParams.get(REDIRECT_PARAM));
   const login = useLogin();
 
   const {
@@ -38,9 +37,7 @@ export function LoginPage() {
   const onSubmit = handleSubmit((values) => {
     login.mutate(values, {
       onSuccess: ({ user }) => {
-        // With nowhere asked for, an admin goes to the admin area (admins do not book courses).
-        const home = user.role === ROLE.ADMIN && !requestedPath ? '/admin' : redirectTo;
-        void navigate(home, { replace: true });
+        void navigate(pathAfterLogin(redirectTo, user.role === ROLE.ADMIN), { replace: true });
       },
       onError: (error) => {
         applyServerFieldErrors(error, setError, LOGIN_FIELDS);
