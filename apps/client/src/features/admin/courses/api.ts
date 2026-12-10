@@ -1,7 +1,7 @@
 import type {
   AdminCourseListQuery,
   AdminSettableCourseStatus,
-  CourseDto,
+  AdminCourseDto,
   CreateCourseInput,
   Paginated,
   UpdateCourseInput,
@@ -10,12 +10,12 @@ import { deleteData, getData, patchData, postData, toQueryParams } from '@/lib/a
 
 export const adminCoursesApi = {
   list: (query: AdminCourseListQuery) =>
-    getData<Paginated<CourseDto>>('/admin/courses', { params: toQueryParams(query) }),
-  get: (id: string) => getData<CourseDto>(`/admin/courses/${id}`),
-  create: (input: CreateCourseInput) => postData<CourseDto>('/admin/courses', input),
+    getData<Paginated<AdminCourseDto>>('/admin/courses', { params: toQueryParams(query) }),
+  get: (id: string) => getData<AdminCourseDto>(`/admin/courses/${id}`),
+  create: (input: CreateCourseInput) => postData<AdminCourseDto>('/admin/courses', input),
   update: (id: string, input: UpdateCourseInput) =>
-    patchData<CourseDto>(`/admin/courses/${id}`, input),
+    patchData<AdminCourseDto>(`/admin/courses/${id}`, input),
   setStatus: (id: string, status: AdminSettableCourseStatus) =>
-    patchData<CourseDto>(`/admin/courses/${id}/status`, { status }),
+    patchData<AdminCourseDto>(`/admin/courses/${id}/status`, { status }),
   remove: (id: string) => deleteData<null>(`/admin/courses/${id}`),
 };

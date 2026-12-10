@@ -1,4 +1,4 @@
-import type { CourseDto } from '@app/shared';
+import type { AdminCourseDto } from '@app/shared';
 import { useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { PageHeader } from '@/components/feedback/PageHeader';
@@ -30,11 +30,13 @@ export function AdminCourseEditPage() {
   );
 }
 
-function EditCourse({ course }: { course: CourseDto }) {
+function EditCourse({ course }: { course: AdminCourseDto }) {
   const updateCourse = useUpdateCourse(course.id);
   const navigate = useNavigate();
   const toast = useToast();
-  const bookedSeats = course.capacity - course.seatsAvailable;
+  // Only a live workshop has seats; a recorded course just counts its learners.
+  const bookedSeats =
+    course.capacity === null ? null : course.capacity - (course.seatsAvailable ?? course.capacity);
 
   return (
     <>
@@ -49,7 +51,12 @@ function EditCourse({ course }: { course: CourseDto }) {
         defaultValues={toCourseFormValues(course)}
         submitLabel="Save changes"
         requireChanges
-        capacityHint={`${pluralize(bookedSeats, 'seat')} already booked or held. Capacity cannot go below that.`}
+        lockType={course.enrolledCount > 0}
+        capacityHint={
+          bookedSeats === null
+            ? undefined
+            : `${pluralize(bookedSeats, 'seat')} already booked or held. Capacity cannot go below that.`
+        }
         onSubmit={async (payload) => {
           await updateCourse.mutateAsync(payload);
           toast.success('Course saved', 'Existing bookings keep the price they were booked at.');

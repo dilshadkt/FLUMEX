@@ -8,13 +8,21 @@ const URGENT_THRESHOLD_MS = 2 * 60 * 1000;
 
 interface HoldCountdownProps {
   expiresAt: string;
+  /** A recorded course has no seats: checkout holds the order instead. */
+  recorded?: boolean;
   /** Called once when the hold reaches zero. */
   onExpire?: () => void;
   className?: string;
 }
 
-/** Time left on the seat hold. The server's `expiresAt` is the source of truth. */
-export function HoldCountdown({ expiresAt, onExpire, className }: HoldCountdownProps) {
+/** Time left on the hold. The server's `expiresAt` is the source of truth. */
+export function HoldCountdown({
+  expiresAt,
+  recorded = false,
+  onExpire,
+  className,
+}: HoldCountdownProps) {
+  const held = recorded ? 'Order' : 'Seat';
   const now = useNow(1000);
   const remaining = Math.max(0, Date.parse(expiresAt) - now);
   const expired = remaining === 0;
@@ -39,10 +47,10 @@ export function HoldCountdown({ expiresAt, onExpire, className }: HoldCountdownP
     >
       <Timer className="size-4" aria-hidden="true" />
       {expired ? (
-        <span>Seat hold expired</span>
+        <span>{held} hold expired</span>
       ) : (
         <span>
-          Seat held for{' '}
+          {held} held for{' '}
           <time
             role="timer"
             className="tabular-nums"

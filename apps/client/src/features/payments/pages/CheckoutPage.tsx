@@ -23,7 +23,7 @@ export function CheckoutPage() {
         title="Checkout"
         eyebrow={
           <Link
-            to="/profile"
+            to="/profile/courses"
             className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -38,6 +38,7 @@ export function CheckoutPage() {
         notFound={
           <NotFoundPage
             title="Booking not found"
+            headingLevel="h2"
             description="This booking does not exist or does not belong to your account."
           />
         }
@@ -83,12 +84,16 @@ function BookingSummary({ booking }: { booking: BookingDto }) {
       <DescriptionList
         className="mt-4"
         items={[
-          {
-            label: 'When',
-            value: formatDateTimeRange(booking.course.startDate, booking.course.endDate),
-          },
-          { label: 'Where', value: booking.course.location },
-          { label: 'Seats', value: '1' },
+          ...(booking.course.startDate === null
+            ? [{ label: 'Access', value: 'Recorded video · watch anytime' }]
+            : [
+                {
+                  label: 'When',
+                  value: formatDateTimeRange(booking.course.startDate, booking.course.endDate),
+                },
+                { label: 'Where', value: booking.course.location ?? '–' },
+                { label: 'Seats', value: '1' },
+              ]),
           { label: 'Amount', value: formatMoney(booking.amount, booking.currency) },
           { label: 'Booked at', value: formatDateTime(booking.createdAt) },
           { label: 'Booking id', value: <code className="font-mono text-xs">{booking.id}</code> },

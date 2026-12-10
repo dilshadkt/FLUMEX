@@ -45,6 +45,41 @@ export function findActiveBooking(
   );
 }
 
+/** `on_demand`: a recorded course, which has no date and can be watched any time. */
+export type SessionState = 'on_demand' | 'upcoming' | 'live' | 'ended';
+
+/** Where the booked session is in time. Without an end date, a started session counts as ended. */
+export function sessionState(
+  course: Pick<BookingDto['course'], 'startDate' | 'endDate'>,
+  now: number,
+): SessionState {
+  if (course.startDate === null) return 'on_demand';
+  if (Date.parse(course.startDate) > now) return 'upcoming';
+  if (course.endDate && Date.parse(course.endDate) > now) return 'live';
+  return 'ended';
+}
+
+const SCHEDULE_GROUP: Record<SessionState, number> = {
+  live: 0,
+  upcoming: 1,
+  on_demand: 2,
+  ended: 3,
+};
+
+/**
+ * Running and upcoming sessions first (soonest at the top), then recorded courses (newest
+ * booking first), then past sessions, latest first.
+ */
+export function sortBySchedule(bookings: readonly BookingDto[], now: number): BookingDto[] {
+  const group = (booking: BookingDto) => SCHEDULE_GROUP[sessionState(booking.course, now)];
+  const start = (booking: BookingDto) => Date.parse(booking.course.startDate ?? booking.createdAt);
+  return [...bookings].sort((a, b) => {
+    if (group(a) !== group(b)) return group(a) - group(b);
+    const difference = start(a) - start(b);
+    return group(a) >= SCHEDULE_GROUP.on_demand ? -difference : difference;
+  });
+}
+
 interface BookingStatusMeta {
   label: string;
   tone: BadgeTone;
@@ -57,30 +92,30 @@ export const BOOKING_STATUS_META: Record<BookingStatus, BookingStatusMeta> = {
     label: 'Awaiting payment',
     tone: 'warning',
     icon: Clock,
-    description: 'Your seat is held until the timer runs out. Pay to confirm it.',
+    description: 'Your place is held until the timer runs out. Pay to confirm it.',
   },
   confirmed: {
     label: 'Confirmed',
     tone: 'success',
     icon: CheckCircle2,
-    description: 'Paid and confirmed. Your seat is reserved.',
+    description: 'Paid and confirmed. You are enrolled.',
   },
   cancelled: {
     label: 'Cancelled',
     tone: 'neutral',
     icon: Ban,
-    description: 'This booking was cancelled and the seat released.',
+    description: 'This booking was cancelled and its place released.',
   },
   failed: {
     label: 'Failed',
     tone: 'danger',
     icon: XCircle,
-    description: 'Payment could not be completed, so the seat was released.',
+    description: 'Payment could not be completed, so the place was released.',
   },
   expired: {
     label: 'Expired',
     tone: 'neutral',
     icon: TimerOff,
-    description: 'The seat hold ran out before payment, so the seat was released.',
+    description: 'The hold ran out before payment, so the place was released.',
   },
 };

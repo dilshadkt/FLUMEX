@@ -1,16 +1,11 @@
 import { Outlet } from 'react-router';
-import { SiteFooter } from './PublicLayout';
-import { SiteHeader } from './SiteHeader';
+import { SkyPage } from './SkyPage';
 
-/** Signed-in pages (checkout, my bookings, payments): a narrower reading width. */
+/** Signed-in pages outside the profile area (checkout), on the same sky as the rest. */
 export function AppLayout() {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
-        <Outlet />
-      </main>
-      <SiteFooter />
-    </div>
+    <SkyPage>
+      <Outlet />
+    </SkyPage>
   );
 }

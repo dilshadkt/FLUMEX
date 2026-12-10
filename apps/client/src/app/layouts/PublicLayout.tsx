@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router';
-import { SiteHeader } from './SiteHeader';
+import { SkyPage } from './SkyPage';
 
 export function SiteFooter() {
   return (
@@ -11,15 +11,11 @@ export function SiteFooter() {
   );
 }
 
-/** Course listing, course details, auth pages and 404: open to everyone. */
+/** Pages open to everyone that have no layout of their own: the 404. */
 export function PublicLayout() {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <Outlet />
-      </main>
-      <SiteFooter />
-    </div>
+    <SkyPage>
+      <Outlet />
+    </SkyPage>
   );
 }

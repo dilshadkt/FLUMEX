@@ -8,10 +8,10 @@ import { slotUrl } from '../slots';
 import { cn } from '@/lib/cn';
 
 const FOOTER_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/courses', label: 'Courses' },
-  { to: '/bookings', label: 'My bookings' },
-  { to: '/payments', label: 'Payments' },
+  { to: '/#home', label: 'Home' },
+  { to: '/#courses', label: 'Courses' },
+  { to: '/profile/courses', label: 'My courses' },
+  { to: '/profile/payments', label: 'Payments' },
   { to: '/register', label: 'Sign up' },
 ] as const;
 

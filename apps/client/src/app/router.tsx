@@ -2,10 +2,12 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { FullPageLoader } from '@/components/feedback/LoadingState';
 import { AdminRoute } from '@/routes/AdminRoute';
 import { GuestRoute } from '@/routes/GuestRoute';
+import { LearnerRoute } from '@/routes/LearnerRoute';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { RedirectKeepingSearch } from '@/routes/RedirectKeepingSearch';
 import { AdminLayout } from './layouts/AdminLayout';
 import { AppLayout } from './layouts/AppLayout';
+import { AuthLayout } from './layouts/AuthLayout';
 import { CatalogueLayout } from './layouts/CatalogueLayout';
 import { LandingLayout } from './layouts/LandingLayout';
 import { PublicLayout } from './layouts/PublicLayout';
@@ -53,7 +55,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: <PublicLayout />,
+        element: <AuthLayout />,
         children: [
           {
             element: <GuestRoute />,
@@ -74,8 +76,11 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          { path: '*', element: <NotFoundPage /> },
         ],
+      },
+      {
+        element: <PublicLayout />,
+        children: [{ path: '*', element: <NotFoundPage /> }],
       },
       {
         element: <ProtectedRoute />,
@@ -91,27 +96,51 @@ export const router = createBrowserRouter([
                   })),
               },
               // The old addresses still work, so bookmarks and emails keep landing somewhere.
-              { path: 'bookings', element: <RedirectKeepingSearch to="/profile" /> },
+              { path: 'bookings', element: <RedirectKeepingSearch to="/profile/courses" /> },
               { path: 'payments', element: <RedirectKeepingSearch to="/profile/payments" /> },
             ],
           },
           {
-            path: 'profile',
-            element: <ProfileLayout />,
+            element: <CatalogueLayout />,
             children: [
               {
-                index: true,
+                path: 'learn/:slug',
                 lazy: () =>
-                  import('@/features/bookings/pages/MyBookingsPage').then((m) => ({
-                    Component: m.MyBookingsPage,
+                  import('@/features/courses/pages/WatchCoursePage').then((m) => ({
+                    Component: m.WatchCoursePage,
                   })),
               },
+            ],
+          },
+          {
+            path: 'profile',
+            element: <LearnerRoute />,
+            children: [
               {
-                path: 'payments',
-                lazy: () =>
-                  import('@/features/payments/pages/PaymentHistoryPage').then((m) => ({
-                    Component: m.PaymentHistoryPage,
-                  })),
+                element: <ProfileLayout />,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/dashboard/pages/DashboardPage').then((m) => ({
+                        Component: m.DashboardPage,
+                      })),
+                  },
+                  {
+                    path: 'courses',
+                    lazy: () =>
+                      import('@/features/bookings/pages/MyBookingsPage').then((m) => ({
+                        Component: m.MyBookingsPage,
+                      })),
+                  },
+                  {
+                    path: 'payments',
+                    lazy: () =>
+                      import('@/features/payments/pages/PaymentHistoryPage').then((m) => ({
+                        Component: m.PaymentHistoryPage,
+                      })),
+                  },
+                ],
               },
             ],
           },

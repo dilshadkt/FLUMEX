@@ -1,5 +1,5 @@
 import type { CourseDto } from '@app/shared';
-import { CalendarDays, MapPin, Users } from 'lucide-react';
+import { CalendarDays, MapPin, PlayCircle, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -24,8 +24,18 @@ const TONES = [
   'from-fuchsia-200/80 via-purple-50',
 ];
 
+function seatsLabel(course: CourseDto): string {
+  if (course.seatsAvailable === null) {
+    return course.enrolledCount > 0 ? pluralize(course.enrolledCount, 'learner') : 'New';
+  }
+  return course.seatsAvailable > 0
+    ? `${pluralize(course.seatsAvailable, 'seat')} left`
+    : 'Sold out';
+}
+
 function ShowcaseCard({ course, tone }: { course: CourseDto; tone: string }) {
-  const isOnline = /online|remote|zoom|virtual/i.test(course.location);
+  // A recorded course is always watched online; a workshop says where it happens.
+  const isOnline = course.location === null || /online|remote|zoom|virtual/i.test(course.location);
   const image = imageForCourse(course);
   return (
     <li className="group relative flex flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-float ring-1 ring-white transition-transform hover:-translate-y-1">
@@ -64,20 +74,27 @@ function ShowcaseCard({ course, tone }: { course: CourseDto; tone: string }) {
           {course.description}
         </p>
         <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink">
-          <li className="flex items-center gap-1.5">
-            <CalendarDays className="size-4 text-amber-500" aria-hidden="true" />
-            {formatDate(course.startDate)}
-          </li>
+          {course.startDate === null ? (
+            <li className="flex items-center gap-1.5">
+              <PlayCircle className="size-4 text-amber-500" aria-hidden="true" />
+              Watch anytime
+            </li>
+          ) : (
+            <li className="flex items-center gap-1.5">
+              <CalendarDays className="size-4 text-amber-500" aria-hidden="true" />
+              {formatDate(course.startDate)}
+            </li>
+          )}
           <li className="flex items-center gap-1.5">
             <Users className="size-4 text-slate-500" aria-hidden="true" />
-            {course.seatsAvailable > 0
-              ? `${pluralize(course.seatsAvailable, 'seat')} left`
-              : 'Sold out'}
+            {seatsLabel(course)}
           </li>
-          <li className="flex min-w-0 items-center gap-1.5">
-            <MapPin className="size-4 shrink-0 text-rose-500" aria-hidden="true" />
-            <span className="truncate">{course.location}</span>
-          </li>
+          {course.location ? (
+            <li className="flex min-w-0 items-center gap-1.5">
+              <MapPin className="size-4 shrink-0 text-rose-500" aria-hidden="true" />
+              <span className="truncate">{course.location}</span>
+            </li>
+          ) : null}
         </ul>
         <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4">
           <Avatar
@@ -120,8 +137,9 @@ export function CoursesShowcase() {
 
   return (
     <section
+      id="courses"
       aria-labelledby="courses-title"
-      className="bg-linear-to-b from-white via-sky-wash to-sky-soft/70 pt-24 pb-20"
+      className="bg-linear-to-b from-white via-sky-soft/70 to-white pt-24 pb-20 scroll-mt-20"
     >
       <SectionHeading
         id="courses-title"
@@ -133,7 +151,7 @@ export function CoursesShowcase() {
             Real World
           </>
         }
-        description="From beginner to advanced, our courses and workshops help you build job-ready skills through hands-on projects and expert guidance."
+        description="From beginner to advanced: recorded courses you watch at your own pace, and live workshops with expert guidance."
         className="px-4"
       />
 
@@ -159,9 +177,7 @@ export function CoursesShowcase() {
           </ul>
         )}
         {data?.items.length === 0 ? (
-          <p className="text-center text-slate-600">
-            New sessions are being scheduled. Check back soon.
-          </p>
+          <p className="text-center text-slate-600">New courses are on the way. Check back soon.</p>
         ) : null}
       </div>
 

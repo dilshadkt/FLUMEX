@@ -44,7 +44,7 @@ export function PhilosophySection() {
             <h3 className="mt-8 font-display text-2xl text-ink">{item.title}</h3>
             <p className="mt-3 max-w-64 text-sm text-slate-500">{item.description}</p>
             <ButtonLink
-              to={index === 0 ? '/courses' : '/register'}
+              to={index === 0 ? '/#courses' : '/register'}
               variant="dark"
               shape="pill"
               className="mt-7"

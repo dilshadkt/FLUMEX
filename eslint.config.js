@@ -53,6 +53,14 @@ export default tseslint.config(
   },
 
   {
+    // Mongoose's types model schema field options as a class and dates as `NativeDate`, so
+    // plain schema literals and any `Date` from a helper look "unsafe" to this rule: in the
+    // server it only produces false positives.
+    files: ['apps/server/**/*.ts'],
+    rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' },
+  },
+
+  {
     ...reactHooks.configs.flat['recommended-latest'],
     files: ['apps/client/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },

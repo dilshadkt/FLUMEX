@@ -13,17 +13,27 @@
   },
   "scripts": {
     "build:shared": "npm run build -w @app/shared",
+    "dev": "npm run build:shared && concurrently -k -n server,client -c blue,magenta \"npm run dev -w @app/server\" \"npm run dev -w @app/client\"",
+    "dev:server": "npm run build:shared && npm run dev -w @app/server",
+    "dev:client": "npm run build:shared && npm run dev -w @app/client",
     "build": "npm run build:shared && npm run build --workspaces --if-present",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run build:shared && npm run test --workspaces --if-present",
+    "test:server": "npm run build:shared && npm run test -w @app/server",
+    "test:client": "npm run build:shared && npm run test -w @app/client",
+    "test:coverage": "npm run build:shared && npm run test:coverage --workspaces --if-present",
+    "seed": "npm run build:shared && npm run seed -w @app/server",
+    "upgrade:recorded": "npm run build:shared && npm run upgrade:recorded -w @app/server",
+    "webhook:simulate": "npm run webhook:simulate -w @app/server --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.7",
+    "concurrently": "^10.1.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",

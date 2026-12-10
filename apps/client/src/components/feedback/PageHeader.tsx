@@ -22,7 +22,7 @@ export function PageHeader({ title, description, actions, eyebrow, className }: 
       <title>{`${title} · Flumex`}</title>
       <div className="min-w-0 space-y-1">
         {eyebrow ? <div className="text-sm">{eyebrow}</div> : null}
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           {title}
         </h1>
         {description ? <p className="text-sm text-slate-600 sm:text-base">{description}</p> : null}

@@ -1,5 +1,5 @@
 import type { CourseDto } from '@app/shared';
-import { ArrowLeft, CalendarDays, Clock, MapPin, Users } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, MapPin, PlayCircle } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { QueryBoundary } from '@/components/feedback/QueryBoundary';
@@ -8,7 +8,12 @@ import { formatDateTimeRange, formatMoney, formatSessionLength, pluralize } from
 import { useNow } from '@/lib/hooks/useNow';
 import { BookingPanel } from '../components/BookingPanel';
 import { CourseThumbnail } from '../components/CourseThumbnail';
-import { COURSE_TYPE_LABEL, CourseTypeBadge } from '../components/CourseTypeBadge';
+import {
+  COURSE_TYPE_LABEL,
+  COURSE_TYPE_NOUN,
+  CourseTypeBadge,
+} from '../components/CourseTypeBadge';
+import { SeatIndicator } from '../components/SeatIndicator';
 import { useCourse, useCourses } from '../hooks';
 
 export function CourseDetailsPage() {
@@ -36,12 +41,15 @@ const chipClass = 'rounded-full bg-sky-wash px-3 py-1 text-xs font-medium text-s
 
 function CourseDetails({ course }: { course: CourseDto }) {
   const now = useNow(60_000);
+  // A recorded course has no date; a workshop is live between its start and end.
+  const { startDate, endDate } = course;
   const isLive =
-    course.endDate !== null &&
-    Date.parse(course.startDate) <= now &&
-    now < Date.parse(course.endDate);
-  const length = formatSessionLength(course.startDate, course.endDate);
-  const kind = COURSE_TYPE_LABEL[course.type].toLowerCase();
+    startDate !== null &&
+    endDate !== null &&
+    Date.parse(startDate) <= now &&
+    now < Date.parse(endDate);
+  const length = startDate === null ? null : formatSessionLength(startDate, endDate);
+  const kind = COURSE_TYPE_NOUN[course.type];
 
   return (
     <article>
@@ -70,15 +78,30 @@ function CourseDetails({ course }: { course: CourseDto }) {
         </nav>
         <ul className="flex flex-wrap gap-2">
           <li className={chipClass}>{COURSE_TYPE_LABEL[course.type]}</li>
-          <li className={chipClass}>{course.location}</li>
-          <li className={chipClass}>{pluralize(course.capacity, 'seat')}</li>
+          {course.location ? <li className={chipClass}>{course.location}</li> : null}
+          <li className={chipClass}>
+            {course.capacity === null ? 'Self-paced' : pluralize(course.capacity, 'seat')}
+          </li>
         </ul>
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_21rem]">
-        <div className="min-w-0 space-y-8">
+      {/*
+        Three grid items so the booking card follows the title on phones (no scrolling past the
+        description to book), while on large screens it is a sticky column beside both blocks.
+      */}
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_21rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 space-y-8 lg:col-start-1">
           <div className="relative">
-            <CourseThumbnail course={course} className="aspect-[16/8] rounded-[1.75rem]" />
+            <CourseThumbnail
+              course={course}
+              className="aspect-[16/8] max-h-[26rem] w-full rounded-[1.75rem]"
+            />
+            {startDate === null ? (
+              <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-ink/85 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+                <PlayCircle className="size-3.5" aria-hidden="true" />
+                Recorded
+              </span>
+            ) : null}
             {isLive ? (
               <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3 py-1 text-xs font-semibold text-white">
                 <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
@@ -92,27 +115,42 @@ function CourseDetails({ course }: { course: CourseDto }) {
               {course.title}
             </h1>
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
-              <li className="flex items-center gap-2">
-                <CalendarDays className="size-4 text-brand-600" aria-hidden="true" />
-                {formatDateTimeRange(course.startDate, course.endDate)}
-              </li>
+              {startDate === null ? (
+                <li className="flex items-center gap-2">
+                  <PlayCircle className="size-4 text-brand-600" aria-hidden="true" />
+                  Recorded video · watch anytime, at your own pace
+                </li>
+              ) : (
+                <li className="flex items-center gap-2">
+                  <CalendarDays className="size-4 text-brand-600" aria-hidden="true" />
+                  {formatDateTimeRange(startDate, endDate)}
+                </li>
+              )}
               {length ? (
                 <li className="flex items-center gap-2">
                   <Clock className="size-4 text-brand-600" aria-hidden="true" />
                   {length}
                 </li>
               ) : null}
-              <li className="flex items-center gap-2">
-                <MapPin className="size-4 text-brand-600" aria-hidden="true" />
-                {course.location}
-              </li>
-              <li className="flex items-center gap-2">
-                <Users className="size-4 text-brand-600" aria-hidden="true" />
-                {course.seatsAvailable} of {course.capacity} seats left
+              {course.location ? (
+                <li className="flex items-center gap-2">
+                  <MapPin className="size-4 text-brand-600" aria-hidden="true" />
+                  {course.location}
+                </li>
+              ) : null}
+              {/* Below lg the booking card, with the same count, comes straight after this list. */}
+              <li className="hidden items-center gap-2 lg:flex [&_svg]:text-brand-600">
+                <SeatIndicator course={course} />
               </li>
             </ul>
           </header>
+        </div>
 
+        <aside aria-label="Booking" className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <BookingPanel course={course} />
+        </aside>
+
+        <div className="min-w-0 space-y-8 lg:col-start-1">
           <section
             aria-label="Instructor"
             className="flex items-center gap-3 border-y border-slate-100 py-4"
@@ -141,10 +179,6 @@ function CourseDetails({ course }: { course: CourseDto }) {
             </p>
           </section>
         </div>
-
-        <aside aria-label="Booking">
-          <BookingPanel course={course} />
-        </aside>
       </div>
 
       <div className="mt-10 border-t border-slate-100 pt-8">
@@ -154,7 +188,7 @@ function CourseDetails({ course }: { course: CourseDto }) {
   );
 }
 
-/** Other upcoming sessions, so the page leads somewhere once you have read this one. */
+/** Other open courses and upcoming workshops, so the page leads somewhere once you have read this one. */
 function MoreToExplore({ currentId }: { currentId: string }) {
   const { data } = useCourses({ page: 1, limit: 5, upcoming: true });
   const others = data?.items.filter((item) => item.id !== currentId).slice(0, 4) ?? [];

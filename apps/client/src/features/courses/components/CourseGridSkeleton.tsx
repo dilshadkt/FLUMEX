@@ -1,11 +1,18 @@
 import { Skeleton } from '@/components/ui/Skeleton';
+import { cn } from '@/lib/cn';
 
-export function CourseGridSkeleton({ count = 6 }: { count?: number }) {
+interface CourseGridSkeletonProps {
+  count?: number;
+  /** Replaces the default grid columns, to match the grid it stands in for. */
+  className?: string;
+}
+
+export function CourseGridSkeleton({ count = 6, className }: CourseGridSkeletonProps) {
   return (
     <div
       role="status"
       aria-label="Loading courses"
-      className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      className={cn('grid gap-6 sm:grid-cols-2 lg:grid-cols-3', className)}
     >
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="overflow-hidden rounded-card border border-slate-200 bg-white">

@@ -4,11 +4,14 @@ import { Badge } from '@/components/ui/Badge';
 import { pluralize } from '@/lib/format';
 import { seatLevel } from '../rules';
 
-/** Seats left, with a text label so the state never relies on colour alone. */
+/**
+ * Seats left for a live workshop, or learners so far for a recorded course (which has no
+ * seat limit). Always a text label, so the state never relies on colour alone.
+ */
 export function SeatIndicator({
   course,
 }: {
-  course: Pick<CourseDto, 'seatsAvailable' | 'capacity'>;
+  course: Pick<CourseDto, 'seatsAvailable' | 'capacity' | 'enrolledCount'>;
 }) {
   const level = seatLevel(course);
   if (level === 'sold_out') return <Badge tone="danger">Sold out</Badge>;
@@ -21,9 +24,22 @@ export function SeatIndicator({
       }
     >
       <Users className="size-4" aria-hidden="true" />
-      {level === 'low'
-        ? `Only ${pluralize(course.seatsAvailable, 'seat')} left`
-        : `${course.seatsAvailable} of ${course.capacity} seats left`}
+      {seatLabel(course, level)}
     </span>
   );
+}
+
+function seatLabel(
+  course: Pick<CourseDto, 'seatsAvailable' | 'capacity' | 'enrolledCount'>,
+  level: ReturnType<typeof seatLevel>,
+): string {
+  if (level === 'unlimited') {
+    return course.enrolledCount > 0
+      ? `${pluralize(course.enrolledCount, 'learner')} enrolled`
+      : 'New · be the first to enroll';
+  }
+  const left = course.seatsAvailable ?? 0;
+  return level === 'low'
+    ? `Only ${pluralize(left, 'seat')} left`
+    : `${left} of ${course.capacity ?? left} seats left`;
 }

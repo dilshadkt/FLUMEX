@@ -1,17 +1,21 @@
 import { GraduationCap, LogOut, Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useToast } from '@/components/ui/Toast';
 import { useAuth, useLogout } from '@/features/auth/hooks';
+import { useActiveSection } from '@/features/landing/hooks';
+import { LANDING_SECTIONS, sectionPath } from '@/features/landing/sectionLinks';
 import { cn } from '@/lib/cn';
 import { loginPathWithRedirect } from '@/lib/redirect';
+import { AccountMenu, accountLinks } from './AccountMenu';
 
 interface NavItem {
   to: string;
   label: string;
-  end?: boolean;
+  /** Set for the home page sections, which are highlighted by scroll position. */
+  sectionId?: string;
 }
 
 interface SiteHeaderProps {
@@ -20,38 +24,41 @@ interface SiteHeaderProps {
    * The negative margin equals the header's own height.
    */
   overlay?: boolean;
+  /** Matches a wide page panel (the profile area), so the bar and the panel line up. */
+  wide?: boolean;
 }
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+const navLinkClass = (isActive: boolean) =>
   cn(
     'rounded-full px-3 py-2 text-[0.95rem] transition-colors',
     isActive ? 'font-semibold text-ink' : 'text-slate-500 hover:text-ink',
   );
 
 /** The floating pill navigation used on every page. */
-export function SiteHeader({ overlay = false }: SiteHeaderProps) {
+export function SiteHeader({ overlay = false, wide = false }: SiteHeaderProps) {
   const { user, isAdmin } = useAuth();
   const logout = useLogout();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [lastPath, setLastPath] = useState(location.pathname);
+  const [lastKey, setLastKey] = useState(location.key);
+  const onHomePage = location.pathname === '/';
+  const activeSection = useActiveSection(onHomePage);
 
-  // Close the mobile menu after navigating (state adjusted during render, not in an effect).
-  if (lastPath !== location.pathname) {
-    setLastPath(location.pathname);
+  // Close the mobile menu after navigating, including a jump to a section of the same page
+  // (state adjusted during render, not in an effect).
+  if (lastKey !== location.key) {
+    setLastKey(location.key);
     setMenuOpen(false);
   }
 
-  const items: NavItem[] = [
-    { to: '/', label: 'Home', end: true },
-    { to: '/courses', label: 'Courses' },
-  ];
-  if (user) {
-    items.push({ to: '/bookings', label: 'My bookings' }, { to: '/payments', label: 'Payments' });
-  }
-  if (isAdmin) items.push({ to: '/admin', label: 'Admin' });
+  const items: NavItem[] = LANDING_SECTIONS.map(({ id, label }) => ({
+    // Courses has a page of its own; the other links jump to a section of the home page.
+    to: id === 'courses' ? '/courses' : sectionPath(id),
+    label,
+    sectionId: id,
+  }));
 
   const handleLogout = () => {
     logout.mutate(undefined, {
@@ -62,12 +69,26 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
     });
   };
 
+  const isItemActive = (item: NavItem): boolean => {
+    if (item.sectionId) {
+      // The course pages belong to the Courses link too.
+      if (item.sectionId === 'courses' && location.pathname.startsWith('/courses')) return true;
+      return onHomePage && activeSection === item.sectionId;
+    }
+    return location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+  };
+
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
   const loginPath = loginPathWithRedirect(location.pathname);
 
   return (
     <header className={cn('sticky top-0 z-30 px-3 pt-3 sm:px-6', overlay && '-mb-[4.75rem]')}>
-      <div className="mx-auto max-w-6xl rounded-panel bg-white/95 shadow-float ring-1 ring-slate-900/5 backdrop-blur">
+      <div
+        className={cn(
+          'mx-auto rounded-panel bg-white/95 shadow-float ring-1 ring-slate-900/5 backdrop-blur',
+          wide ? 'max-w-[93rem]' : 'max-w-6xl',
+        )}
+      >
         <div className="flex h-16 items-center gap-4 pr-2.5 pl-5">
           <Link
             to="/"
@@ -84,28 +105,37 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
             className="hidden flex-1 items-center justify-center gap-1 md:flex"
           >
             {items.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={isItemActive(item) ? 'true' : undefined}
+                className={navLinkClass(isItemActive(item))}
+              >
                 {item.label}
-              </NavLink>
+              </Link>
             ))}
           </nav>
 
           <div className="ml-auto hidden items-center gap-2 md:flex">
             {user ? (
               <>
-                <span className="max-w-40 truncate text-sm text-slate-500" title={user.email}>
-                  <span className="sr-only">Signed in as </span>
-                  {user.name}
-                </span>
-                <Button
-                  variant="dark"
-                  shape="pill"
-                  onClick={handleLogout}
-                  isLoading={logout.isPending}
-                  leftIcon={<LogOut className="size-4" aria-hidden="true" />}
-                >
-                  Log out
-                </Button>
+                {/* One click to a learner's courses, without opening the account menu. */}
+                {isAdmin ? null : (
+                  <Link
+                    to="/profile/courses"
+                    aria-current={location.pathname === '/profile/courses' ? 'page' : undefined}
+                    className={navLinkClass(location.pathname === '/profile/courses')}
+                  >
+                    My courses
+                  </Link>
+                )}
+                <AccountMenu
+                  name={user.name}
+                  email={user.email}
+                  isAdmin={isAdmin}
+                  onLogout={handleLogout}
+                  isLoggingOut={logout.isPending}
+                />
               </>
             ) : isAuthPage ? null : (
               <>
@@ -141,21 +171,41 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
           <div id="mobile-menu" className="border-t border-slate-100 px-4 pt-2 pb-4 md:hidden">
             <nav aria-label="Main" className="flex flex-col gap-1">
               {items.map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={isItemActive(item) ? 'true' : undefined}
+                  className={navLinkClass(isItemActive(item))}
+                >
                   {item.label}
-                </NavLink>
+                </Link>
               ))}
             </nav>
             <div className="mt-3 border-t border-slate-100 pt-3">
               {user ? (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm text-slate-600">{user.email}</span>
+                <div className="space-y-1">
+                  <p className="truncate px-3 pb-1 text-sm text-slate-500">
+                    <span className="sr-only">Signed in as </span>
+                    {user.name} · {user.email}
+                  </p>
+                  {accountLinks(isAdmin).map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className="flex items-center gap-3 rounded-full px-3 py-2 text-[0.95rem] text-ink hover:bg-slate-100"
+                    >
+                      <Icon className="size-4 text-slate-500" aria-hidden="true" />
+                      {label}
+                    </Link>
+                  ))}
                   <Button
                     variant="dark"
                     shape="pill"
-                    size="sm"
+                    fullWidth
+                    className="mt-2"
                     onClick={handleLogout}
                     isLoading={logout.isPending}
+                    leftIcon={<LogOut className="size-4" aria-hidden="true" />}
                   >
                     Log out
                   </Button>

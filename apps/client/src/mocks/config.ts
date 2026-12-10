@@ -10,5 +10,5 @@ export const MOCK_CONFIG = {
   RECONCILE_LOOKBACK_MS: 24 * 60 * 60 * 1000,
   LATENCY_MIN_MS: 300,
   LATENCY_MAX_MS: 800,
-  STORAGE_KEY: 'flumex.mock-db.v1',
+  STORAGE_KEY: 'flumex.mock-db.v2',
 } as const;

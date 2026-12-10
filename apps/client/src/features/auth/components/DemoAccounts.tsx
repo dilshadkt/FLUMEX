@@ -2,8 +2,8 @@ import { env } from '@/lib/env';
 
 const DEMO_ACCOUNTS = [
   { label: 'Admin', email: 'admin@example.com', password: 'Admin@123' },
-  { label: 'User', email: 'alice@example.com', password: 'User@123' },
-  { label: 'User', email: 'bob@example.com', password: 'User@123' },
+  { label: 'Alice', email: 'alice@example.com', password: 'User@123' },
+  { label: 'Bob', email: 'bob@example.com', password: 'User@123' },
 ] as const;
 
 interface DemoAccountsProps {
@@ -14,19 +14,22 @@ interface DemoAccountsProps {
 export function DemoAccounts({ onPick }: DemoAccountsProps) {
   if (!env.isDev) return null;
   return (
-    <div className="mt-6 rounded-control border border-dashed border-slate-300 bg-slate-50 p-3">
-      <p className="text-xs font-medium text-slate-600">Demo accounts (development only)</p>
-      <ul className="mt-2 flex flex-wrap gap-2">
+    <div className="mt-6 rounded-2xl bg-sky-wash p-4">
+      <p className="text-center text-xs font-medium text-slate-600">
+        Demo accounts (development only)
+      </p>
+      <ul className="mt-3 flex justify-center gap-2">
         {DEMO_ACCOUNTS.map((account) => (
           <li key={account.email}>
             <button
               type="button"
+              title={account.email}
               onClick={() => {
                 onPick(account);
               }}
-              className="rounded-control border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 hover:border-brand-300 hover:text-brand-700"
+              className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white focus-visible:outline-ink"
             >
-              {account.label}: {account.email}
+              {account.label}
             </button>
           </li>
         ))}

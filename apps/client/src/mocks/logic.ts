@@ -1,6 +1,7 @@
 import {
   BOOKING_STATUS,
   BOOKING_TRANSITION_SOURCE,
+  COURSE_TYPE,
   isSeatHoldingStatus,
   PAYMENT_STATUS,
   type BookingStatus,
@@ -28,6 +29,26 @@ export function findCourse(courseId: string): MockCourse | undefined {
   return db.courses.find((course) => course.id === courseId);
 }
 
+/** Only a live workshop has a seat limit; a recorded course always has room. */
+export function hasFreeSeat(course: MockCourse): boolean {
+  return course.type !== COURSE_TYPE.WORKSHOP || (course.seatsAvailable ?? 0) > 0;
+}
+
+/** Counts the learner in, and for a workshop takes one of its seats. */
+export function takeSeat(course: MockCourse): void {
+  course.enrolledCount += 1;
+  if (course.type === COURSE_TYPE.WORKSHOP && course.seatsAvailable !== null) {
+    course.seatsAvailable -= 1;
+  }
+}
+
+export function releaseSeat(course: MockCourse): void {
+  course.enrolledCount = Math.max(0, course.enrolledCount - 1);
+  if (course.type === COURSE_TYPE.WORKSHOP && course.seatsAvailable !== null) {
+    course.seatsAvailable += 1;
+  }
+}
+
 /**
  * Applies a transition if it is allowed from the current status; otherwise does nothing and
  * returns false (the server's conditional update: a repeat is a no-op, not an error).
@@ -44,8 +65,8 @@ export function transitionBooking(
 
   const course = findCourse(booking.courseId);
   if (course) {
-    if (isSeatHoldingStatus(from) && !isSeatHoldingStatus(to)) course.seatsAvailable += 1;
-    if (!isSeatHoldingStatus(from) && isSeatHoldingStatus(to)) course.seatsAvailable -= 1;
+    if (isSeatHoldingStatus(from) && !isSeatHoldingStatus(to)) releaseSeat(course);
+    if (!isSeatHoldingStatus(from) && isSeatHoldingStatus(to)) takeSeat(course);
   }
 
   const nowIso = new Date().toISOString();
@@ -120,7 +141,7 @@ export function confirmPayment(
   }
 
   const course = findCourse(booking.courseId);
-  if (course && course.seatsAvailable > 0) {
+  if (course && hasFreeSeat(course)) {
     transitionBooking(
       booking,
       BOOKING_STATUS.CONFIRMED,

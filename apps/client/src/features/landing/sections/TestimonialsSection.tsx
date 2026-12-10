@@ -40,7 +40,11 @@ function Letter({ testimonial, tilt }: { testimonial: Testimonial; tilt: string 
 export function TestimonialsSection() {
   const [first] = TESTIMONIALS;
   return (
-    <section aria-labelledby="testimonials-title" className="relative bg-white pt-16">
+    <section
+      id="testimonials"
+      aria-labelledby="testimonials-title"
+      className="relative scroll-mt-20 bg-white pt-16"
+    >
       <Scallops className="text-sky-soft" />
       <div className="relative overflow-hidden bg-sky-soft pb-0">
         <Backdrop

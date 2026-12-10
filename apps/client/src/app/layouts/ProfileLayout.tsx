@@ -1,72 +1,72 @@
-import { BookOpen, Compass, CreditCard, type LucideIcon } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useAuth } from '@/features/auth/hooks';
+import { Photo } from '@/features/landing/components/Photo';
 import { cn } from '@/lib/cn';
 import { SkyPage } from './SkyPage';
 
-interface SidebarItem {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-  /** Match this path exactly, so "My courses" is not also lit up on /profile/payments. */
-  end?: boolean;
-}
-
-const SIDEBAR_ITEMS: SidebarItem[] = [
-  { to: '/profile', label: 'My courses', icon: BookOpen, end: true },
-  { to: '/profile/payments', label: 'Payments', icon: CreditCard },
-  { to: '/courses', label: 'Browse new courses', icon: Compass },
+const SECTIONS = [
+  // `end`: "Dashboard" must not stay lit up on the pages nested under /profile.
+  { to: '/profile', label: 'Dashboard', end: true },
+  { to: '/profile/courses', label: 'My courses', end: false },
+  { to: '/profile/payments', label: 'Payments', end: false },
 ];
 
-/** The signed-in user's area: a sidebar (My courses by default) beside the page content. */
+/**
+ * The signed-in learning area, styled like the log in card: a white panel on the sky, with a
+ * sky-coloured banner at its top, section tabs below it, then the page.
+ */
 export function ProfileLayout() {
   const { user } = useAuth();
 
   return (
-    <SkyPage>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
-        <aside aria-label="Account" className="lg:sticky lg:top-24 lg:self-start">
+    <SkyPage wide panelClassName="p-2.5 sm:p-2.5">
+      <div className="grid overflow-hidden rounded-[1.5rem] bg-linear-to-b from-sky-deep via-sky-soft to-sky-wash lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="p-6 sm:p-9">
+          <p className="font-display text-3xl leading-tight font-semibold tracking-tight text-ink sm:text-4xl">
+            My learning
+          </p>
           {user ? (
-            <div className="flex items-center gap-3 rounded-2xl bg-sky-wash/70 p-3">
-              <span
-                aria-hidden="true"
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-display text-lg font-semibold text-white"
-              >
-                {user.name.trim().charAt(0).toUpperCase() || '?'}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate font-medium text-ink">{user.name}</p>
-                <p className="truncate text-sm text-slate-500">{user.email}</p>
-              </div>
-            </div>
+            <p className="mt-1 truncate text-slate-600">
+              {user.name} · {user.email}
+            </p>
           ) : null}
+          <ButtonLink to="/courses" variant="dark" shape="pill" className="mt-6">
+            <Compass className="size-4" aria-hidden="true" />
+            Browse new courses
+          </ButtonLink>
+        </div>
+        {/* The art is very wide, so it is cropped around the student. */}
+        <Photo
+          slot="hill-student"
+          eager
+          fallback={null}
+          className="hidden h-56 w-full self-end object-cover object-[80%_bottom] lg:block"
+        />
+      </div>
 
-          <nav
-            aria-label="Account sections"
-            className="mt-4 flex gap-2 overflow-x-auto lg:flex-col"
-          >
-            {SIDEBAR_ITEMS.map(({ to, label, icon: Icon, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  cn(
-                    'flex shrink-0 items-center gap-3 rounded-full px-4 py-2.5 text-[0.95rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                    isActive
-                      ? 'bg-ink text-white shadow-cta'
-                      : 'text-slate-600 hover:bg-sky-wash hover:text-ink',
-                  )
-                }
-              >
-                <Icon className="size-4" aria-hidden="true" />
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-        </aside>
-
-        <div className="min-w-0">
+      <div className="px-2 pt-6 pb-4 sm:px-6 sm:pb-6">
+        <nav aria-label="Account sections" className="flex gap-2 overflow-x-auto pb-1">
+          {SECTIONS.map(({ to, label, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                cn(
+                  'shrink-0 rounded-full px-5 py-2.5 text-[0.95rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                  isActive
+                    ? 'bg-ink text-white shadow-cta'
+                    : 'bg-sky-wash text-slate-600 hover:bg-sky-soft hover:text-ink',
+                )
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="mt-8">
           <Outlet />
         </div>
       </div>

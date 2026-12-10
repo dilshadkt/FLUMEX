@@ -8,7 +8,7 @@ import { HERO } from '../content';
 function TrustPill() {
   const { data } = useCourses({ page: 1, limit: 1, upcoming: true });
   const label = data
-    ? `${pluralize(data.total, 'upcoming session')} open for booking`
+    ? `${pluralize(data.total, 'course or workshop', 'courses and workshops')} open to join`
     : 'Courses and live workshops';
 
   return (
@@ -32,6 +32,7 @@ function TrustPill() {
 export function HeroSection() {
   return (
     <section
+      id="home"
       aria-labelledby="hero-title"
       className="relative overflow-hidden bg-linear-to-b from-sky-deep via-sky-soft to-sky-wash pt-36 sm:pt-40"
     >
@@ -51,7 +52,7 @@ export function HeroSection() {
         <p className="mx-auto mt-6 max-w-lg text-[0.95rem] leading-relaxed text-slate-800">
           {HERO.description}
         </p>
-        <ButtonLink to="/courses" variant="dark" shape="pill" size="lg" className="mt-8">
+        <ButtonLink to="/#courses" variant="dark" shape="pill" size="lg" className="mt-8">
           {HERO.cta}
         </ButtonLink>
       </div>

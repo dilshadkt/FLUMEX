@@ -1,10 +1,13 @@
-import type {
-  AdminBookingDto,
-  AdminPaymentDto,
-  BookingDto,
-  CourseDto,
-  PaymentDto,
-  UserDto,
+import {
+  isRecordedType,
+  type AdminBookingDto,
+  type AdminCourseDto,
+  type CourseVideoDto,
+  type AdminPaymentDto,
+  type BookingDto,
+  type CourseDto,
+  type PaymentDto,
+  type UserDto,
 } from '@app/shared';
 import { db, type MockBooking, type MockCourse, type MockPayment, type MockUser } from './db';
 
@@ -20,9 +23,26 @@ export function toUserDto(user: MockUser): UserDto {
   };
 }
 
+/** The public shape: the video link stays private (buyers fetch it from /video). */
 export function toCourseDto(course: MockCourse): CourseDto {
-  const { createdBy: _createdBy, ...dto } = course;
+  const { createdBy: _createdBy, videoUrl: _videoUrl, ...dto } = course;
   return dto;
+}
+
+export function toAdminCourseDto(course: MockCourse): AdminCourseDto {
+  return { ...toCourseDto(course), videoUrl: isRecordedType(course.type) ? course.videoUrl : null };
+}
+
+export function toCourseVideoDto(course: MockCourse): CourseVideoDto {
+  return {
+    id: course.id,
+    title: course.title,
+    slug: course.slug,
+    description: course.description,
+    instructor: course.instructor,
+    thumbnailUrl: course.thumbnailUrl,
+    videoUrl: course.videoUrl,
+  };
 }
 
 function courseOf(courseId: string): MockCourse {
@@ -50,6 +70,8 @@ export function toBookingDto(booking: MockBooking): BookingDto {
       startDate: course.startDate,
       endDate: course.endDate,
       location: course.location,
+      instructor: course.instructor,
+      thumbnailUrl: course.thumbnailUrl,
     },
   };
 }

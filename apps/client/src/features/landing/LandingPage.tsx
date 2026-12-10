@@ -1,3 +1,4 @@
+import { useScrollToHash } from './hooks';
 import { CoursesShowcase } from './sections/CoursesShowcase';
 import { FooterScene } from './sections/FooterScene';
 import { HeroSection } from './sections/HeroSection';
@@ -9,6 +10,7 @@ import { TestimonialsSection } from './sections/TestimonialsSection';
 import { TopicsMarquee } from './sections/TopicsMarquee';
 
 export function LandingPage() {
+  useScrollToHash();
   return (
     <>
       <title>Flumex · Courses and live workshops</title>

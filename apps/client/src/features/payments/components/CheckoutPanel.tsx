@@ -1,5 +1,5 @@
-import type { BookingDto } from '@app/shared';
-import { CheckCircle2, CreditCard, ShieldCheck } from 'lucide-react';
+import { isRecordedType, type BookingDto } from '@app/shared';
+import { CheckCircle2, CreditCard, PlayCircle, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -48,7 +48,11 @@ export function CheckoutPanel({
       </div>
 
       {showCountdown ? (
-        <HoldCountdown expiresAt={booking.expiresAt} onExpire={onHoldExpired} />
+        <HoldCountdown
+          expiresAt={booking.expiresAt}
+          recorded={isRecordedType(booking.course.type)}
+          onExpire={onHoldExpired}
+        />
       ) : null}
 
       {/* Status changes are announced to screen readers as they happen. */}
@@ -95,6 +99,10 @@ interface CheckoutStatusProps {
   isChecking: boolean;
 }
 
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function CheckoutStatus({
   view,
   booking,
@@ -102,6 +110,9 @@ function CheckoutStatus({
   onCheckAgain,
   isChecking,
 }: CheckoutStatusProps): ReactNode {
+  // A recorded course has no seats: the order itself is what checkout holds.
+  const recorded = isRecordedType(booking.course.type);
+  const held = recorded ? 'your order' : 'your seat';
   switch (view.status) {
     case 'idle':
     case 'creating_order':
@@ -130,17 +141,42 @@ function CheckoutStatus({
               <Button size="sm" variant="secondary" onClick={onCheckAgain} isLoading={isChecking}>
                 Check again
               </Button>
-              <ButtonLink to="/profile" size="sm" variant="ghost">
+              <ButtonLink to="/profile/courses" size="sm" variant="ghost">
                 Go to My courses
               </ButtonLink>
             </div>
           }
         >
-          We have not received the final confirmation yet. It will be confirmed automatically, or
-          refunded if the seat could not be kept. Check My courses in a few minutes.
+          {recorded
+            ? 'We have not received the final confirmation yet. It will be confirmed automatically. Check My courses in a few minutes.'
+            : 'We have not received the final confirmation yet. It will be confirmed automatically, or refunded if the seat could not be kept. Check My courses in a few minutes.'}
         </Alert>
       );
     case 'confirmed':
+      if (recorded) {
+        return (
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 rounded-control border border-success-200 bg-success-50 p-4 text-success-800">
+              <CheckCircle2 className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">Course unlocked</p>
+                <p className="text-sm">
+                  Your payment was received. Start watching whenever you like.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink to={`/learn/${booking.course.slug}`}>
+                <PlayCircle className="size-4" aria-hidden="true" />
+                Watch now
+              </ButtonLink>
+              <ButtonLink to="/profile/courses" variant="secondary">
+                My courses
+              </ButtonLink>
+            </div>
+          </div>
+        );
+      }
       return (
         <div className="space-y-4">
           <div className="flex items-start gap-3 rounded-control border border-success-200 bg-success-50 p-4 text-success-800">
@@ -151,7 +187,7 @@ function CheckoutStatus({
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <ButtonLink to="/profile">My courses</ButtonLink>
+            <ButtonLink to="/profile/courses">My courses</ButtonLink>
             <ButtonLink to="/courses" variant="secondary">
               Browse more courses
             </ButtonLink>
@@ -161,14 +197,14 @@ function CheckoutStatus({
     case 'payment_failed':
       return (
         <Alert tone="danger" title="Payment failed">
-          {view.message} You can try again while your seat is held
+          {view.message} You can try again while {held} is held
           {booking.paymentAttempts > 0 ? ` (attempts so far: ${booking.paymentAttempts})` : ''}.
         </Alert>
       );
     case 'dismissed':
       return (
         <Alert tone="info" title="Payment window closed">
-          No payment was made. Your seat is still held, so you can pay now.
+          No payment was made. {capitalize(held)} is still held, so you can pay now.
         </Alert>
       );
     case 'error':
@@ -181,11 +217,12 @@ function CheckoutStatus({
       return (
         <Alert
           tone="warning"
-          title="Your seat hold expired"
-          action={<ButtonLink to={courseLink}>Book again</ButtonLink>}
+          title={recorded ? 'Your checkout expired' : 'Your seat hold expired'}
+          action={<ButtonLink to={courseLink}>{recorded ? 'Buy again' : 'Book again'}</ButtonLink>}
         >
-          The seat was released because payment was not completed in time. If seats are still
-          available you can book again.
+          {recorded
+            ? 'Payment was not completed in time. You can start a new checkout from the course page.'
+            : 'The seat was released because payment was not completed in time. If seats are still available you can book again.'}
         </Alert>
       );
     case 'closed':

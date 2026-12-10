@@ -23,7 +23,7 @@ import {
   route,
 } from '../http';
 import { objectId } from '../ids';
-import { findCourse, transitionBooking } from '../logic';
+import { findCourse, hasFreeSeat, takeSeat, transitionBooking } from '../logic';
 
 const BOOKING_NOT_FOUND = 'Booking not found';
 
@@ -47,6 +47,10 @@ export function findOwnBooking(user: MockUser, bookingId: string): MockBooking {
 export const bookingHandlers = [
   route('post', '/bookings', async ({ request }) => {
     const user = requireUser(request);
+    // Like the server: admins manage courses; only learners book them.
+    if (user.role === ROLE.ADMIN) {
+      throw new MockApiError(ERROR_CODE.FORBIDDEN, 'You do not have access to this resource');
+    }
     const { courseId } = parseInput(createBookingSchema, await readJson(request));
 
     const active = db.bookings.find(
@@ -69,11 +73,12 @@ export const bookingHandlers = [
 
     const course = findCourse(courseId);
     if (!course) throw new MockApiError(ERROR_CODE.NOT_FOUND, 'Course not found');
-    if (course.status !== COURSE_STATUS.PUBLISHED || Date.parse(course.startDate) <= Date.now()) {
+    // A recorded course can be bought any time; a workshop only before it starts.
+    const started = course.startDate !== null && Date.parse(course.startDate) <= Date.now();
+    if (course.status !== COURSE_STATUS.PUBLISHED || started) {
       throw new MockApiError(ERROR_CODE.COURSE_NOT_BOOKABLE, 'This course is not open for booking');
     }
-    if (course.seatsAvailable <= 0)
-      throw new MockApiError(ERROR_CODE.SEATS_UNAVAILABLE, 'No seats left');
+    if (!hasFreeSeat(course)) throw new MockApiError(ERROR_CODE.SEATS_UNAVAILABLE, 'No seats left');
 
     const nowIso = new Date().toISOString();
     const booking: MockBooking = {
@@ -100,7 +105,7 @@ export const bookingHandlers = [
       createdAt: nowIso,
       updatedAt: nowIso,
     };
-    course.seatsAvailable -= 1;
+    takeSeat(course);
     db.bookings.push(booking);
     return ok(toBookingDto(booking), 201);
   }),

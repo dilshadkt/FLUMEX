@@ -1,8 +1,9 @@
 import type {
   AdminCourseListQuery,
   AdminSettableCourseStatus,
-  CourseDto,
+  AdminCourseDto,
   CreateCourseInput,
+  Paginated,
   UpdateCourseInput,
 } from '@app/shared';
 import {
@@ -32,8 +33,19 @@ export function useAdminCourse(id: string) {
 }
 
 /** A course change affects the admin list, the public list and any open detail page. */
-function syncCourseCaches(queryClient: QueryClient, course?: CourseDto): void {
-  if (course) queryClient.setQueryData(adminCourseKeys.detail(course.id), course);
+function syncCourseCaches(queryClient: QueryClient, course?: AdminCourseDto): void {
+  if (course) {
+    queryClient.setQueryData(adminCourseKeys.detail(course.id), course);
+    // Show the saved row at once, so a button such as Publish flips before the list reloads.
+    queryClient.setQueriesData<Paginated<AdminCourseDto>>(
+      { queryKey: adminCourseKeys.lists() },
+      (page) =>
+        page && {
+          ...page,
+          items: page.items.map((item) => (item.id === course.id ? course : item)),
+        },
+    );
+  }
   void queryClient.invalidateQueries({ queryKey: adminCourseKeys.lists() });
   void queryClient.invalidateQueries({ queryKey: courseKeys.all });
 }

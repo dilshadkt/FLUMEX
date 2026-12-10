@@ -1,4 +1,4 @@
-import { BookOpen, LayoutDashboard, LogOut } from 'lucide-react';
+import { BookOpen, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useLocation } from 'react-router';
 import { cn } from '@/lib/cn';
@@ -9,11 +9,16 @@ export interface AccountLink {
   icon: typeof BookOpen;
 }
 
-/** Where a signed-in user goes from the header. Payments live inside the profile area. */
+/**
+ * Where a signed-in user goes from the header. Learners get their own area (payments live
+ * inside it); admins do not book seats, so they only get the admin area.
+ */
 export function accountLinks(isAdmin: boolean): AccountLink[] {
-  const links: AccountLink[] = [{ to: '/profile', label: 'My courses', icon: BookOpen }];
-  if (isAdmin) links.push({ to: '/admin', label: 'Admin', icon: LayoutDashboard });
-  return links;
+  if (isAdmin) return [{ to: '/admin', label: 'Admin dashboard', icon: ShieldCheck }];
+  return [
+    { to: '/profile', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/profile/courses', label: 'My courses', icon: BookOpen },
+  ];
 }
 
 interface AccountMenuProps {

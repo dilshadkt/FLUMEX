@@ -4,12 +4,12 @@ import {
   COURSE_STATUSES,
   COURSE_TYPES,
   ERROR_CODE,
-  type CourseDto,
+  type AdminCourseDto,
   type CourseStatus,
   type CourseType,
 } from '@app/shared';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { LayoutGrid, List, Pencil, Plus, Trash2, type LucideIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { PageHeader } from '@/components/feedback/PageHeader';
@@ -25,8 +25,10 @@ import { Select } from '@/components/ui/Select';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { useToast } from '@/components/ui/Toast';
 import { COURSE_TYPE_OPTIONS } from '@/features/courses/components/CourseFilters';
+import { CourseThumbnail } from '@/features/courses/components/CourseThumbnail';
 import { COURSE_TYPE_LABEL } from '@/features/courses/components/CourseTypeBadge';
 import { errorMessage, isApiClientError } from '@/lib/apiError';
+import { cn } from '@/lib/cn';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { useQueryParams } from '@/lib/hooks/useQueryParams';
 import { COURSE_STATUS_LABEL, CourseStatusBadge } from '../components/CourseStatusBadge';
@@ -40,7 +42,7 @@ const STATUS_OPTIONS = COURSE_STATUSES.map((status) => ({
 const isOneOf = <T extends string>(values: readonly T[], value: string): value is T =>
   (values as readonly string[]).includes(value);
 
-const COLUMNS: DataTableColumn<CourseDto>[] = [
+const COLUMNS: DataTableColumn<AdminCourseDto>[] = [
   {
     id: 'title',
     header: 'Course',
@@ -57,7 +59,17 @@ const COLUMNS: DataTableColumn<CourseDto>[] = [
     ),
   },
   { id: 'type', header: 'Type', cell: (course) => COURSE_TYPE_LABEL[course.type] },
-  { id: 'start', header: 'Starts', cell: (course) => formatDateTime(course.startDate) },
+  {
+    id: 'start',
+    header: 'Starts',
+    className: 'whitespace-nowrap',
+    cell: (course) =>
+      course.startDate === null ? (
+        <span className="text-slate-500">On demand</span>
+      ) : (
+        formatDateTime(course.startDate)
+      ),
+  },
   {
     id: 'price',
     header: 'Price',
@@ -66,13 +78,20 @@ const COLUMNS: DataTableColumn<CourseDto>[] = [
   },
   {
     id: 'seats',
-    header: 'Seats left',
+    header: 'Seats',
     align: 'right',
-    cell: (course) => (
-      <span className="tabular-nums">
-        {course.seatsAvailable} / {course.capacity}
-      </span>
-    ),
+    className: 'whitespace-nowrap',
+    cell: (course) =>
+      course.capacity === null ? (
+        <span className="block text-slate-500">
+          No limit
+          <span className="block text-xs tabular-nums">{course.enrolledCount} enrolled</span>
+        </span>
+      ) : (
+        <span className="tabular-nums">
+          {course.seatsAvailable} / {course.capacity}
+        </span>
+      ),
   },
   {
     id: 'status',
@@ -81,10 +100,54 @@ const COLUMNS: DataTableColumn<CourseDto>[] = [
   },
 ];
 
+type CoursesView = 'cards' | 'list';
+
+const VIEW_OPTIONS: { value: CoursesView; label: string; icon: LucideIcon }[] = [
+  { value: 'cards', label: 'Cards', icon: LayoutGrid },
+  { value: 'list', label: 'List', icon: List },
+];
+
+const VIEW_STORAGE_KEY = 'flumex:admin-courses-view';
+
 export function AdminCoursesPage() {
   const [query, setQuery] = useQueryParams(adminCourseListQuerySchema);
   const courses = useAdminCourses(query);
-  const [courseToDelete, setCourseToDelete] = useState<CourseDto | null>(null);
+  const [courseToDelete, setCourseToDelete] = useState<AdminCourseDto | null>(null);
+  const [view, setView] = useState<CoursesView>(() =>
+    localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'cards',
+  );
+
+  const changeView = (next: CoursesView) => {
+    setView(next);
+    localStorage.setItem(VIEW_STORAGE_KEY, next);
+  };
+
+  const courseActions = (course: AdminCourseDto) => (
+    <>
+      <ButtonLink
+        to={`/admin/courses/${course.id}/edit`}
+        variant="ghost"
+        size="sm"
+        aria-label={`Edit ${course.title}`}
+      >
+        <Pencil className="size-4" aria-hidden="true" />
+        Edit
+      </ButtonLink>
+      <PublishToggle course={course} />
+      <Button
+        variant="ghost"
+        size="sm"
+        className="text-danger-700 hover:bg-danger-50"
+        aria-label={`Delete ${course.title}`}
+        leftIcon={<Trash2 className="size-4" aria-hidden="true" />}
+        onClick={() => {
+          setCourseToDelete(course);
+        }}
+      >
+        Delete
+      </Button>
+    </>
+  );
 
   return (
     <>
@@ -92,10 +155,13 @@ export function AdminCoursesPage() {
         title="Courses"
         description="Create, edit and publish courses and workshops."
         actions={
-          <ButtonLink to="/admin/courses/new">
-            <Plus className="size-4" aria-hidden="true" />
-            New course
-          </ButtonLink>
+          <>
+            <ViewToggle value={view} onChange={changeView} />
+            <ButtonLink to="/admin/courses/new">
+              <Plus className="size-4" aria-hidden="true" />
+              New course
+            </ButtonLink>
+          </>
         }
       />
       <div className="space-y-4">
@@ -150,39 +216,22 @@ export function AdminCoursesPage() {
         >
           {(data) => (
             <div className="space-y-6">
-              <DataTable
-                caption="Courses"
-                columns={COLUMNS}
-                rows={data.items}
-                getRowId={(course) => course.id}
-                isFetching={courses.isPlaceholderData}
-                rowActions={(course) => (
-                  <>
-                    <ButtonLink
-                      to={`/admin/courses/${course.id}/edit`}
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`Edit ${course.title}`}
-                    >
-                      <Pencil className="size-4" aria-hidden="true" />
-                      Edit
-                    </ButtonLink>
-                    <PublishToggle course={course} />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-danger-700 hover:bg-danger-50"
-                      aria-label={`Delete ${course.title}`}
-                      leftIcon={<Trash2 className="size-4" aria-hidden="true" />}
-                      onClick={() => {
-                        setCourseToDelete(course);
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  </>
-                )}
-              />
+              {view === 'cards' ? (
+                <CourseCards
+                  courses={data.items}
+                  isFetching={courses.isPlaceholderData}
+                  actions={courseActions}
+                />
+              ) : (
+                <DataTable
+                  caption="Courses"
+                  columns={COLUMNS}
+                  rows={data.items}
+                  getRowId={(course) => course.id}
+                  isFetching={courses.isPlaceholderData}
+                  rowActions={courseActions}
+                />
+              )}
               <Pagination
                 page={data.page}
                 limit={data.limit}
@@ -207,7 +256,106 @@ export function AdminCoursesPage() {
   );
 }
 
-function PublishToggle({ course }: { course: CourseDto }) {
+function ViewToggle({
+  value,
+  onChange,
+}: {
+  value: CoursesView;
+  onChange: (value: CoursesView) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="View as"
+      className="inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-slate-50 p-1"
+    >
+      {VIEW_OPTIONS.map(({ value: option, label, icon: Icon }) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === value}
+          onClick={() => {
+            onChange(option);
+          }}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium transition-colors',
+            option === value ? 'bg-ink text-white' : 'text-slate-600 hover:text-ink',
+          )}
+        >
+          <Icon className="size-4" aria-hidden="true" />
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CourseCards({
+  courses,
+  isFetching,
+  actions,
+}: {
+  courses: readonly AdminCourseDto[];
+  isFetching: boolean;
+  actions: (course: AdminCourseDto) => ReactNode;
+}) {
+  return (
+    // Columns follow the space beside the sidebar, not the screen width.
+    <div
+      className={cn('@container transition-opacity', isFetching && 'opacity-60')}
+      aria-busy={isFetching || undefined}
+    >
+      <ul
+        aria-label="Courses"
+        className="grid gap-3 @xl:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4"
+      >
+        {courses.map((course) => (
+          <li
+            key={course.id}
+            className="flex min-w-0 flex-col rounded-card border border-slate-200 bg-white p-2 shadow-card"
+          >
+            <CourseThumbnail course={course} className="aspect-[16/9] rounded-lg" />
+            <div className="flex flex-1 flex-col gap-3 px-1 pt-3 pb-1">
+              <div className="flex items-center justify-between gap-2">
+                <CourseStatusBadge status={course.status} />
+                <span className="font-semibold text-ink">
+                  {formatMoney(course.price, course.currency)}
+                </span>
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-display text-base leading-snug font-semibold break-words text-ink">
+                  <Link to={`/admin/courses/${course.id}/edit`} className="hover:underline">
+                    {course.title}
+                  </Link>
+                </h2>
+                <p className="truncate text-xs text-slate-500">/{course.slug}</p>
+              </div>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                <dt className="text-slate-500">Type</dt>
+                <dd className="text-slate-800">{COURSE_TYPE_LABEL[course.type]}</dd>
+                <dt className="text-slate-500">Starts</dt>
+                <dd className="text-slate-800">
+                  {course.startDate === null ? 'On demand' : formatDateTime(course.startDate)}
+                </dd>
+                <dt className="text-slate-500">Seats</dt>
+                <dd className="text-slate-800 tabular-nums">
+                  {course.capacity === null
+                    ? `No limit · ${course.enrolledCount} enrolled`
+                    : `${course.seatsAvailable} / ${course.capacity}`}
+                </dd>
+              </dl>
+              <div className="mt-auto flex flex-wrap justify-between gap-1 border-t border-slate-100 pt-2">
+                {actions(course)}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function PublishToggle({ course }: { course: AdminCourseDto }) {
   const setStatus = useSetCourseStatus();
   const toast = useToast();
   const isPublished = course.status === COURSE_STATUS.PUBLISHED;
@@ -217,6 +365,7 @@ function PublishToggle({ course }: { course: CourseDto }) {
     <Button
       variant="secondary"
       size="sm"
+      className="min-w-24"
       isLoading={setStatus.isPending}
       onClick={() => {
         setStatus.mutate(
@@ -241,7 +390,7 @@ function DeleteCourseDialog({
   course,
   onClose,
 }: {
-  course: CourseDto | null;
+  course: AdminCourseDto | null;
   onClose: () => void;
 }) {
   const deleteCourse = useDeleteCourse();

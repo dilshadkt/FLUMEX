@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, type LoginInput } from '@app/shared';
+import { loginSchema, type LoginInput, ROLE } from '@app/shared';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Alert } from '@/components/ui/Alert';
@@ -10,6 +10,8 @@ import { errorMessage } from '@/lib/apiError';
 import { applyServerFieldErrors } from '@/lib/forms';
 import { REDIRECT_PARAM, safeRedirectPath } from '@/lib/redirect';
 import { AuthCard } from '../components/AuthCard';
+import { authInputClassName } from '../components/authStyles';
+import { PasswordInput } from '../components/PasswordInput';
 import { DemoAccounts } from '../components/DemoAccounts';
 import { useLogin } from '../hooks';
 
@@ -18,7 +20,8 @@ const LOGIN_FIELDS = ['email', 'password'] as const;
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirectTo = safeRedirectPath(searchParams.get(REDIRECT_PARAM));
+  const requestedPath = searchParams.get(REDIRECT_PARAM);
+  const redirectTo = safeRedirectPath(requestedPath);
   const login = useLogin();
 
   const {
@@ -34,8 +37,10 @@ export function LoginPage() {
 
   const onSubmit = handleSubmit((values) => {
     login.mutate(values, {
-      onSuccess: () => {
-        void navigate(redirectTo, { replace: true });
+      onSuccess: ({ user }) => {
+        // With nowhere asked for, an admin goes to the admin area (admins do not book courses).
+        const home = user.role === ROLE.ADMIN && !requestedPath ? '/admin' : redirectTo;
+        void navigate(home, { replace: true });
       },
       onError: (error) => {
         applyServerFieldErrors(error, setError, LOGIN_FIELDS);
@@ -52,7 +57,7 @@ export function LoginPage() {
       footer={
         <>
           New here?{' '}
-          <Link to={registerLink} className="font-medium text-brand-700 hover:underline">
+          <Link to={registerLink} className="font-semibold text-ink underline underline-offset-4">
             Create an account
           </Link>
         </>
@@ -65,12 +70,25 @@ export function LoginPage() {
           </Alert>
         ) : null}
         <FormField label="Email" error={errors.email?.message} required>
-          <Input type="email" autoComplete="email" {...register('email')} />
+          <Input
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            className={authInputClassName}
+            {...register('email')}
+          />
         </FormField>
         <FormField label="Password" error={errors.password?.message} required>
-          <Input type="password" autoComplete="current-password" {...register('password')} />
+          <PasswordInput autoComplete="current-password" {...register('password')} />
         </FormField>
-        <Button type="submit" fullWidth isLoading={login.isPending}>
+        <Button
+          type="submit"
+          variant="dark"
+          shape="pill"
+          size="lg"
+          fullWidth
+          isLoading={login.isPending}
+        >
           {login.isPending ? 'Logging in…' : 'Log in'}
         </Button>
       </form>

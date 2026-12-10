@@ -8,11 +8,10 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
-          'bg-brand-600 text-white shadow-sm hover:bg-brand-700 focus-visible:outline-brand-600',
+        primary: 'bg-ink text-white shadow-sm hover:bg-slate-800 focus-visible:outline-ink',
         secondary:
-          'border border-slate-300 bg-white text-slate-800 shadow-sm hover:bg-slate-50 focus-visible:outline-brand-600',
-        ghost: 'text-slate-700 hover:bg-slate-100 focus-visible:outline-brand-600',
+          'border border-slate-300 bg-white text-slate-800 shadow-sm hover:bg-slate-50 focus-visible:outline-ink',
+        ghost: 'text-slate-700 hover:bg-slate-100 focus-visible:outline-ink',
         danger:
           'bg-danger-600 text-white shadow-sm hover:bg-danger-700 focus-visible:outline-danger-600',
         /** The landing page's black call to action with its soft drop shadow. */

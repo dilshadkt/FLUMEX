@@ -2,11 +2,13 @@ import {
   BOOKING_STATUS,
   COURSE_STATUS,
   CURRENCY,
+  isRecordedType,
+  isSeatHoldingStatus,
   PAYMENT_STATUS,
   ROLE,
   type BookingStatus,
+  type AdminCourseDto,
   type BookingStatusChangeDto,
-  type CourseDto,
   type Currency,
   type PaymentStatus,
   type PaymentVerifiedVia,
@@ -30,7 +32,8 @@ export interface MockUser {
   createdAt: string;
 }
 
-export interface MockCourse extends CourseDto {
+/** Stored with its video link; the public DTO leaves the link out (see dto.ts). */
+export interface MockCourse extends AdminCourseDto {
   createdBy: string;
 }
 
@@ -111,6 +114,9 @@ function hoursAfter(iso: string, hours: number): string {
   return new Date(Date.parse(iso) + hours * HOUR).toISOString();
 }
 
+/** Open sample films standing in for the recorded lessons (same as the server seed). */
+const SAMPLE_VIDEOS = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample';
+
 function seed(): MockDb {
   const now = new Date().toISOString();
   const admin: MockUser = {
@@ -138,45 +144,46 @@ function seed(): MockDb {
     createdAt: now,
   };
 
+  /** A recorded course keeps only its video; a workshop its schedule, place and seats. */
   const course = (
-    input: Pick<
-      CourseDto,
-      | 'title'
-      | 'description'
-      | 'type'
-      | 'price'
-      | 'startDate'
-      | 'location'
-      | 'instructor'
-      | 'capacity'
-      | 'status'
-    > &
-      Partial<Pick<CourseDto, 'endDate' | 'thumbnailUrl' | 'seatsAvailable'>>,
-  ): MockCourse => ({
-    id: objectId(),
-    slug: slugify(input.title),
-    currency: CURRENCY.INR,
-    endDate: null,
-    thumbnailUrl: null,
-    seatsAvailable: input.capacity,
-    createdBy: admin.id,
-    createdAt: now,
-    updatedAt: now,
-    ...input,
-  });
+    input: Pick<MockCourse, 'title' | 'description' | 'type' | 'price' | 'instructor' | 'status'> &
+      Partial<
+        Pick<
+          MockCourse,
+          'startDate' | 'endDate' | 'location' | 'capacity' | 'thumbnailUrl' | 'videoUrl'
+        >
+      >,
+  ): MockCourse => {
+    const recorded = isRecordedType(input.type);
+    return {
+      id: objectId(),
+      slug: slugify(input.title),
+      currency: CURRENCY.INR,
+      thumbnailUrl: null,
+      createdBy: admin.id,
+      createdAt: now,
+      updatedAt: now,
+      ...input,
+      startDate: recorded ? null : (input.startDate ?? null),
+      endDate: recorded ? null : (input.endDate ?? null),
+      location: recorded ? null : (input.location ?? null),
+      capacity: recorded ? null : (input.capacity ?? null),
+      // Set from the seeded bookings below.
+      seatsAvailable: recorded ? null : (input.capacity ?? null),
+      enrolledCount: 0,
+      videoUrl: recorded ? (input.videoUrl ?? null) : null,
+    };
+  };
 
   const react = course({
     title: 'React 19 in Practice',
     description:
-      'A hands-on course on modern React: Server Components concepts, Actions, the use() hook, transitions and data fetching with TanStack Query.\n\nYou build a small production-style app over four live sessions.',
+      'A hands-on course on modern React: Server Components concepts, Actions, the use() hook, transitions and data fetching with TanStack Query.\n\nYou build a small production-style app over four recorded modules, at your own pace.',
     type: 'course',
     price: 499_900,
-    startDate: at(14 * DAY),
-    endDate: hoursAfter(at(14 * DAY), 3),
-    location: 'Online (Zoom)',
     instructor: 'Priya Raman',
-    capacity: 30,
     status: COURSE_STATUS.PUBLISHED,
+    videoUrl: `${SAMPLE_VIDEOS}/BigBuckBunny.mp4`,
     thumbnailUrl: 'https://picsum.photos/seed/flumex-react/800/450',
   });
   const security = course({
@@ -199,11 +206,9 @@ function seed(): MockDb {
       'Learn to turn data into clear, accessible charts with D3 and SVG: scales, axes, transitions and interaction.',
     type: 'course',
     price: 349_900,
-    startDate: at(21 * DAY, 18),
-    location: 'Online (Google Meet)',
     instructor: 'Meera Iyer',
-    capacity: 25,
     status: COURSE_STATUS.PUBLISHED,
+    videoUrl: `${SAMPLE_VIDEOS}/ElephantsDream.mp4`,
   });
   const lastSeat = course({
     title: 'System Design Masterclass (1 seat)',
@@ -227,7 +232,6 @@ function seed(): MockDb {
     location: 'Mumbai, Lower Parel',
     instructor: 'Sana Kapoor',
     capacity: 1,
-    seatsAvailable: 0,
     status: COURSE_STATUS.PUBLISHED,
     thumbnailUrl: 'https://picsum.photos/seed/flumex-ux/800/450',
   });
@@ -237,23 +241,19 @@ function seed(): MockDb {
       'Regression, classification and model evaluation with scikit-learn. Still being prepared.',
     type: 'course',
     price: 599_900,
-    startDate: at(45 * DAY),
-    location: 'Online (Zoom)',
     instructor: 'Dev Patel',
-    capacity: 40,
     status: COURSE_STATUS.DRAFT,
+    videoUrl: `${SAMPLE_VIDEOS}/ForBiggerBlazes.mp4`,
   });
   const unpublished = course({
     title: 'Advanced TypeScript Patterns',
     description:
-      'Generics, conditional and mapped types, and type-safe API layers. Temporarily unpublished while the schedule changes.',
+      'Generics, conditional and mapped types, and type-safe API layers. Temporarily unpublished while the lessons are re-recorded.',
     type: 'course',
     price: 399_900,
-    startDate: at(30 * DAY),
-    location: 'Online (Zoom)',
     instructor: 'Rahul Nair',
-    capacity: 25,
     status: COURSE_STATUS.UNPUBLISHED,
+    videoUrl: `${SAMPLE_VIDEOS}/Sintel.mp4`,
   });
   const past = course({
     title: 'Git & GitHub Essentials',
@@ -265,7 +265,6 @@ function seed(): MockDb {
     location: 'Chennai, T. Nagar',
     instructor: 'Lakshmi Sundar',
     capacity: 15,
-    seatsAvailable: 14,
     status: COURSE_STATUS.PUBLISHED,
   });
 
@@ -303,7 +302,27 @@ function seed(): MockDb {
       updatedAt: at(-2 * DAY + 3 * MINUTE),
     },
     {
-      // Bob: pending, seat held on React 19 for a few more minutes.
+      // Alice: bought the recorded React 19 course, so she can watch it.
+      id: objectId(),
+      userId: alice.id,
+      courseId: react.id,
+      status: BOOKING_STATUS.CONFIRMED,
+      amount: react.price,
+      currency: CURRENCY.INR,
+      expiresAt: at(-4 * DAY + 15 * MINUTE),
+      razorpayOrderId: razorpayStyleId('order'),
+      paymentAttempts: 0,
+      confirmedAt: at(-4 * DAY + 2 * MINUTE),
+      cancelledAt: null,
+      statusHistory: history([
+        [null, 'pending', 'Seat reserved', 'user', at(-4 * DAY)],
+        ['pending', 'confirmed', 'Payment captured', 'checkout', at(-4 * DAY + 2 * MINUTE)],
+      ]),
+      createdAt: at(-4 * DAY),
+      updatedAt: at(-4 * DAY + 2 * MINUTE),
+    },
+    {
+      // Bob: pending on React 19, held for a few more minutes while he pays.
       id: objectId(),
       userId: bob.id,
       courseId: react.id,
@@ -386,7 +405,15 @@ function seed(): MockDb {
       updatedAt: at(-10 * DAY + 2 * MINUTE),
     },
   ];
-  react.seatsAvailable -= 1; // Bob's pending hold.
+  const courses = [react, security, dataViz, lastSeat, soldOut, draft, unpublished, past];
+  // Counters match the bookings that hold a place, like the server's invariant.
+  for (const seeded of courses) {
+    const holding = bookings.filter(
+      (booking) => booking.courseId === seeded.id && isSeatHoldingStatus(booking.status),
+    ).length;
+    seeded.enrolledCount = holding;
+    if (seeded.capacity !== null) seeded.seatsAvailable = seeded.capacity - holding;
+  }
 
   const payments: MockPayment[] = bookings
     .filter((booking) => booking.status === BOOKING_STATUS.CONFIRMED && booking.razorpayOrderId)
@@ -410,7 +437,7 @@ function seed(): MockDb {
 
   return {
     users: [admin, alice, bob],
-    courses: [react, security, dataViz, lastSeat, soldOut, draft, unpublished, past],
+    courses,
     bookings,
     payments,
     sessions: [],

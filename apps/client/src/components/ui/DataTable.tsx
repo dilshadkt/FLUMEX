@@ -22,7 +22,7 @@ interface DataTableProps<T> {
 }
 
 /**
- * The one table used by every admin and history view. Below the `md` breakpoint each row is a
+ * The one table used by every admin and history view. When the table's own container is narrower than `4xl` (not the screen, so it also holds up beside the admin sidebar) each row is a
  * stacked card of label/value pairs so nothing scrolls sideways on a phone.
  */
 export function DataTable<T>({
@@ -35,10 +35,10 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   return (
     <div
-      className={cn('transition-opacity', isFetching && 'opacity-60')}
+      className={cn('@container transition-opacity', isFetching && 'opacity-60')}
       aria-busy={isFetching || undefined}
     >
-      <div className="hidden overflow-x-auto rounded-card border border-slate-200 bg-white shadow-card md:block">
+      <div className="hidden overflow-x-auto rounded-card border border-slate-200 bg-white shadow-card @4xl:block">
         <table className="min-w-full divide-y divide-slate-200 text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-slate-50">
@@ -48,7 +48,7 @@ export function DataTable<T>({
                   key={column.id}
                   scope="col"
                   className={cn(
-                    'px-4 py-3 text-left text-xs font-semibold tracking-wide text-slate-600 uppercase',
+                    'px-4 py-3 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-slate-600 uppercase',
                     column.align === 'right' && 'text-right',
                   )}
                 >
@@ -88,7 +88,7 @@ export function DataTable<T>({
         </table>
       </div>
 
-      <ul className="space-y-3 md:hidden" aria-label={caption}>
+      <ul className="space-y-3 @4xl:hidden" aria-label={caption}>
         {rows.map((row) => (
           <li
             key={getRowId(row)}

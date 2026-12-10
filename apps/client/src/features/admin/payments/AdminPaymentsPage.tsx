@@ -49,7 +49,12 @@ const Mono = ({ value }: { value: string | null }) =>
   );
 
 const COLUMNS: DataTableColumn<AdminPaymentDto>[] = [
-  { id: 'date', header: 'Date', cell: (payment) => formatDateTime(payment.createdAt) },
+  {
+    id: 'date',
+    header: 'Date',
+    className: 'whitespace-nowrap',
+    cell: (payment) => formatDateTime(payment.createdAt),
+  },
   {
     id: 'user',
     header: 'User',

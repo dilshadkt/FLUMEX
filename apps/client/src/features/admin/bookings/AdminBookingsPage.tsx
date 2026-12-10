@@ -39,7 +39,12 @@ const isBookingStatus = (value: string): value is BookingStatus =>
   (BOOKING_STATUSES as readonly string[]).includes(value);
 
 const COLUMNS: DataTableColumn<AdminBookingDto>[] = [
-  { id: 'created', header: 'Booked', cell: (booking) => formatDateTime(booking.createdAt) },
+  {
+    id: 'created',
+    header: 'Booked',
+    className: 'whitespace-nowrap',
+    cell: (booking) => formatDateTime(booking.createdAt),
+  },
   {
     id: 'user',
     header: 'User',
@@ -65,6 +70,7 @@ const COLUMNS: DataTableColumn<AdminBookingDto>[] = [
   {
     id: 'updated',
     header: 'Last change',
+    className: 'whitespace-nowrap',
     cell: (booking) => formatDateTime(booking.updatedAt),
   },
 ];

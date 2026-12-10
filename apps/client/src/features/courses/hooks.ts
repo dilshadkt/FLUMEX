@@ -12,6 +12,14 @@ export function useCourses(query: CourseListQuery) {
   });
 }
 
+/** The video of a course the user bought. A 403 means they have not (yet). */
+export function useCourseVideo(idOrSlug: string) {
+  return useQuery({
+    queryKey: courseKeys.video(idOrSlug),
+    queryFn: () => coursesApi.getVideo(idOrSlug),
+  });
+}
+
 export function useCourse(idOrSlug: string) {
   return useQuery({
     queryKey: courseKeys.detail(idOrSlug),

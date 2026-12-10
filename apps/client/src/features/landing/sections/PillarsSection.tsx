@@ -45,7 +45,11 @@ function Pillar({ pillar }: { pillar: PillarCard }) {
 
 export function PillarsSection() {
   return (
-    <section aria-labelledby="pillars-title" className="relative overflow-hidden bg-white pt-16">
+    <section
+      id="about"
+      aria-labelledby="pillars-title"
+      className="relative scroll-mt-20 overflow-hidden bg-white pt-16"
+    >
       <SectionHeading
         id="pillars-title"
         eyebrow="Why does it matter?"
