@@ -143,14 +143,3 @@ No database or Razorpay account is needed: server tests use an in-memory MongoDB
 ## 9. Screenshots and demo
 
 See [docs/screenshots/](docs/screenshots), for example [checkout](docs/screenshots/07-checkout-razorpay.png), [my bookings](docs/screenshots/05-my-bookings.png) and [admin courses](docs/screenshots/10-admin-courses.png). The demo walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
-
-## 10. Assumptions and limitations
-
-- Only live workshops have a date and a seat limit. Recorded courses have neither.
-- Course videos are YouTube, Vimeo or file links shown only to buyers and admins. This is not DRM.
-- Admins manage courses but cannot book them.
-- INR only, one seat per booking, Razorpay test mode only.
-- Webhooks are processed directly, without a queue.
-- Rate limiting is per server instance.
-- The client and API must be deployed on the same site, because the refresh cookie is `SameSite=Strict`.
-- The real Razorpay flow is tested by hand; there are no browser end-to-end tests.
